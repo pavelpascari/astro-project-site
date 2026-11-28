@@ -1,5 +1,5 @@
 ---
-// init → dev → push: the real commands, what they print, and how long they take. The file count is the starter's,
+// init → customise → deploy, then optional CI: the real commands, what they print, and how long they take. The file count is the starter's,
 // counted at build time the way `project-site init` walks it.
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -31,24 +31,30 @@ const steps = [
     ],
   },
   {
-    title: 'Run',
-    body: 'Landing page, docs, gallery, the example docs mount and the mirrored demo app, all at once. Edit astro.config.mjs: point externalDocs at your docs folder and mirrors at your demos.',
+    title: 'Customise',
+    body: 'Landing page, docs, gallery and the example docs mount all run at once. Edit astro.config.mjs: set your name and links, point externalDocs at your docs folder and mirrors at your demos.',
     time: 'first page ≈ 22 s, warm npm cache',
     lines: [{ cmd: 'npm run dev' }, { out: 'http://localhost:4321' }],
   },
   {
-    title: 'Ship',
-    body: 'The starter’s CI calls the reusable workflow, pinned to the release it came from. Add two Cloudflare secrets and every pull request gets its own URL.',
+    title: 'Deploy',
+    body: 'The starter is set up for Cloudflare Workers static assets: log in once, then deploy from your machine. The build in dist/ is static files, so any static host works too.',
+    time: 'build, checks and upload in one command',
+    lines: [{ cmd: 'npx wrangler login' }, { cmd: 'npm run deploy' }, { out: 'https://my-site.<you>.workers.dev' }],
+  },
+  {
+    title: 'Optional: previews in CI',
+    body: 'Pass --ci to init (or add the workflow later) and GitHub Actions checks every pull request and gives it its own URL. It needs two Cloudflare secrets in the repository.',
     time: 'a preview per PR · next on main · production on v* tags',
+    link: { href: '/docs/guides/deploying/#ci-optional', label: 'Set up CI and previews' },
     lines: [
+      { cmd: 'npx astro-project-site@beta init my-site --ci' },
       { cmd: 'git push origin my-branch' },
       { out: 'pull request → https://pr-12-my-site.<you>.workers.dev' },
-      { cmd: 'git tag v1.0.0 && git push --tags' },
-      { out: 'tag → production' },
     ],
   },
 ];
----
+------
 
 <ol class="flow" role="list">
   {
@@ -69,6 +75,13 @@ const steps = [
             </svg>
             {s.time}
           </p>
+          {s.link && (
+            <p class="flow-link">
+              <a href={s.link.href}>
+                {s.link.label} <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          )}
         </div>
         <pre class="flow-term" tabindex="0" aria-label={`Terminal: ${s.title}`}><code>{s.lines.map((l) =>
           'cmd' in l ? <span class="flow-cmd"><span class="flow-prompt" aria-hidden="true">$ </span>{l.cmd}{'\n'}</span> : <span class="flow-out">{l.out}{'\n'}</span>,

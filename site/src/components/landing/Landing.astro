@@ -1,8 +1,13 @@
 ---
-// The body of astro-project-site's own landing page (src/pages/index.astro renders it inside the package's BaseLayout). It uses the package's public components (Live, Section, InstallCommand,
-// GalleryStrip, CallToAction) plus a few site-local ones in this folder. Every demo on it is a <Live> example.
+// The body of astro-project-site's own landing page (src/pages/index.astro renders it inside the package's
+// BaseLayout). It uses the package's public components (Live, Section, InstallCommand, CallToAction) plus a few
+// site-local ones in this folder. Every demo on it is a <Live> example.
+//
+// Order: the promise and a small live config; sites built with it; the three reasons to install it (your docs
+// folder, one coherent site, updates through npm), each with its own section; the rest in a compact list; the
+// adoption path; questions; the final call to action.
 import config from 'astro-project-site/config';
-import { CallToAction, GalleryStrip, InstallCommand, LatestPosts, Live, Section } from 'astro-project-site/components';
+import { CallToAction, InstallCommand, Live, Section } from 'astro-project-site/components';
 import configSource from '../../../astro.config.mjs?raw';
 import docsConfig from '../../../docs.config.mjs';
 import Kit from './Kit.astro';
@@ -11,15 +16,35 @@ import { STARTER_URL } from '../../lib/starter';
 import ThemePlayground from './ThemePlayground.astro';
 import Flow from './Flow.astro';
 import Compare from './Compare.astro';
+import Examples from './Examples.astro';
+import Faq from './Faq.astro';
 import '../../styles/landing.css';
 
-// Plain data for the hero runner: what `...docs` spreads in, and the version the header shows.
+// The hero's first config: complete, and short enough to read at a glance. The three lines worth changing are
+// the ones the note above it names.
+const minimalConfig = `import { defineConfig } from 'astro/config';
+import projectSite from 'astro-project-site';
+
+export default defineConfig({
+  integrations: [
+    projectSite({
+      name: 'my-lib',
+      tagline: 'A small library that does one thing well.',
+      theme: { accent: '#b93b0e' },
+      url: 'https://my-lib.dev',
+      repo: 'https://github.com/you/my-lib',
+    }),
+  ],
+});
+`;
+
+// Plain data for the full-config runner: what `...docs` spreads in, and the version the header shows.
 const spreads = { docs: JSON.parse(JSON.stringify(docsConfig)) };
 // Pages of the site's own that take the place of injected ones (`/` is this page).
 const ownPages = Object.keys(import.meta.glob('../../pages/**/*.astro')).map((f) =>
   f.replace('../../pages', '').replace(/(index)?\.astro$/, '').replace(/([^/])$/, '$1/'),
 );
-
+const quickStart = '/docs/quick-start/';
 const sprite = `{
   "alt": "A small box whose lid hops open",
   "fps": 3,
@@ -35,12 +60,10 @@ const sprite = `{
   ]
 }`;
 const sections = [
-  ['kit', 'What’s in the box'],
-  ['docs', 'Docs'],
-  ['live', 'Live examples'],
-  ['theme', 'Theme'],
-  ['ship', 'Ship it'],
-  ['upgrade', 'Upgrades'],
+  ['docs', 'Your docs'],
+  ['one-site', 'One site'],
+  ['updates', 'Updates'],
+  ['start', 'Get started'],
 ];
 const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).padStart(2, '0');
 ---
@@ -48,54 +71,106 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
 <div class="lp">
   <section class="lp-hero" aria-labelledby="hero-title">
     <div class="site-container lp-hero-copy">
-      <div class="lp-hero-head">
-        <p class="lp-eyebrow">
-          <span>Astro integration</span>
-          {config.version && <span>v{config.version}</span>}
-          <span>MIT</span>
-        </p>
-        <h1 id="hero-title">Your project’s whole site, from one&nbsp;integration.</h1>
-      </div>
-      <div class="lp-hero-side">
-        <p class="lp-lead">
-          A landing page, docs that mount your repo’s markdown, live examples, a gallery, your static tools and a
-          Cloudflare preview for every pull request. About twenty lines of config. Upgrades are a version bump.
-        </p>
+      <p class="lp-eyebrow">
+        <span>An Astro integration for open-source projects</span>
+        {config.version && <span>v{config.version}</span>}
+        <span>MIT</span>
+      </p>
+      <h1 id="hero-title">A complete website for your open&#8209;source project.</h1>
+      <p class="lp-lead">
+        Bring your existing Markdown, live demos and project updates together in one Astro site. Your content stays
+        in your repo; shared site features update through one dependency.
+      </p>
+      <div class="lp-start">
         <div class="lp-actions">
-          <a class="site-btn site-btn--primary" href="/docs/">Read the docs</a>
-          <a class="site-btn" href="#kit">What’s in the box</a>
+          <a class="site-btn site-btn--primary" href={quickStart}>Get started</a>
+          <a class="site-btn" href={STARTER_URL}>Preview the starter</a>
         </div>
         {config.install && <InstallCommand command={config.install} label="Start a project site" />}
       </div>
     </div>
+
     <div class="site-container lp-hero-demo">
-      <p class="lp-demo-note" id="hero-demo-note">
-        <span class="lp-dot" aria-hidden="true"></span>
-        This is this site’s own <code>astro.config.mjs</code>, and what it builds. Edit it; try misspelling an option.
-      </p>
+      <div class="lp-demo-head">
+        <p class="lp-demo-note" id="hero-demo-note">
+          <span class="lp-dot" aria-hidden="true"></span>
+          <strong>Change the name. See your site update.</strong>
+          <span class="lp-demo-then">Then try the <code>tagline</code> or the <code>accent</code> colour.</span>
+        </p>
+        <a class="lp-demo-more" href="#included">What else is included <span aria-hidden="true">↓</span></a>
+      </div>
       <Live
-        code={configSource}
+        code={minimalConfig}
         lang="js"
-        title="site/astro.config.mjs"
+        title="astro.config.mjs"
         id="live-config"
         runner="/landing-assets/runners/config-preview.js"
-        options={{ version: config.version, spreads, ownPages }}
+        options={{ ownPages: [] }}
         preview="side"
         editable
-        height={420}
+        height={360}
       />
+      <details class="lp-full">
+        <summary>Open the full configuration of this website</summary>
+        <p class="lp-full-note">
+          This site’s own <code>astro.config.mjs</code>, with its docs, blog, mirrored demos and brand stylesheet. The
+          landing page you are reading is a page of its own, <code>src/pages/index.astro</code>. Try misspelling an
+          option: the preview names the field, as the build does.
+        </p>
+        <Live
+          code={configSource}
+          lang="js"
+          title="site/astro.config.mjs"
+          id="live-config-full"
+          runner="/landing-assets/runners/config-preview.js"
+          options={{ version: config.version, spreads, ownPages }}
+          preview="side"
+          editable
+          lazy
+          height={420}
+        />
+      </details>
     </div>
   </section>
 
-  <Section id="kit" title="What’s in the box" intro="Everything a library or framework site needs, wired together and configured from one place.">
-    <span slot="header" class="lp-num" aria-hidden="true">{num('kit')}</span>
-    <Kit />
+  <Section
+    id="examples"
+    title="Built with it"
+    intro="Where you start, and how far it goes. Each of these is one installed integration with different content and styling."
+  >
+    <Examples />
+    <p class="lp-more">
+      <a href="/gallery/">See every part of this site running in the gallery <span aria-hidden="true">→</span></a>
+    </p>
   </Section>
+
+  <section class="lp-why" aria-labelledby="why-title">
+    <div class="site-container">
+      <h2 id="why-title" class="site-visually-hidden">Why install it</h2>
+      <ol class="lp-why-list" role="list">
+        <li>
+          <h3>Keep the docs you already maintain</h3>
+          <p>Your <code>docs/</code> folder becomes the site’s docs where it is. It still reads well on GitHub.</p>
+          <a href="#docs">See a folder mounted <span aria-hidden="true">↓</span></a>
+        </li>
+        <li>
+          <h3>Give the project one coherent site</h3>
+          <p>Homepage, docs, demos and blog share navigation, search and one theme, in light and dark.</p>
+          <a href="#one-site">Restyle it live <span aria-hidden="true">↓</span></a>
+        </li>
+        <li>
+          <h3>Maintain less of it yourself</h3>
+          <p>Layouts, the docs pipeline and the checks come from the package. Fixes arrive with the next version.</p>
+          <a href="#updates">How updates work <span aria-hidden="true">↓</span></a>
+        </li>
+      </ol>
+    </div>
+  </section>
 
   <Section
     id="docs"
     tone="surface"
-    title="Your docs folder stays where it is"
+    title="Keep the docs you already maintain"
     intro="Mount the markdown your project already has. It keeps reading well on GitHub; on the site it gets a sidebar, search and working links."
   >
     <span slot="header" class="lp-num" aria-hidden="true">{num('docs')}</span>
@@ -106,12 +181,21 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
   </Section>
 
   <Section
-    id="live"
-    title="Examples that run next to their code"
-    intro="<Live> renders HTML as it is, or hands the code to a runner: a plain module of yours. This one is the starter’s pixel engine, served from a mirrored folder."
+    id="one-site"
+    title="One coherent site, from a few tokens"
+    intro="Accent, background, surface, text, muted, border, radius: the homepage, the gallery and Starlight’s docs all derive from them. Try a preset, pick an accent, or apply it to this page."
   >
-    <span slot="header" class="lp-num" aria-hidden="true">{num('live')}</span>
+    <span slot="header" class="lp-num" aria-hidden="true">{num('one-site')}</span>
+    <ThemePlayground />
     <div class="lp-live">
+      <div class="lp-live-text">
+        <h3>Demos that run next to their code</h3>
+        <p>
+          <code>&lt;Live&gt;</code> renders HTML as it is, or hands the code to a runner: a plain module of yours. This
+          one is the starter’s pixel engine, served from a mirrored folder. In a docs page it is one component around
+          a code block. <a href="/docs/guides/live-examples/">How live examples work</a>
+        </p>
+      </div>
       <Live
         code={sprite}
         lang="json"
@@ -124,59 +208,55 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
         lazy
         height={160}
       />
-      <div class="lp-live-how">
-        <p>In a docs page it is one component around a code block:</p>
-        <pre class="lp-snippet" tabindex="0" aria-label="MDX source"><code>&lt;Live runner="/apps/live-assets/pixel-engine.js" editable&gt;
-
-```json
-{'{'} "palette": {'{'} … {'}'}, "frames": [ … ] {'}'}
-```
-
-&lt;/Live&gt;</code></pre>
-        <p>
-          Inline or in an iframe, lazy below the fold, re-run on theme and reduced-motion changes.{' '}
-          <a href="/docs/guides/live-examples/">How live examples work</a>
-        </p>
-      </div>
     </div>
   </Section>
 
   <Section
-    id="theme"
+    id="updates"
     tone="surface"
-    title="A few tokens restyle all of it"
-    intro="Accent, background, surface, text, muted, border, radius: the landing page, the gallery and Starlight’s docs all derive from them. Try a preset, pick an accent, or apply it to this page."
+    title="Shared features update through npm"
+    intro="Your content and customisations stay under your control. What every project site needs comes from the package, and moves forward with it."
   >
-    <span slot="header" class="lp-num" aria-hidden="true">{num('theme')}</span>
-    <ThemePlayground />
+    <span slot="header" class="lp-num" aria-hidden="true">{num('updates')}</span>
+    <dl class="lp-terms">
+      <div>
+        <dt>The integration</dt>
+        <dd><code>astro-project-site</code> in <code>node_modules</code>: layouts, docs pipeline, components and checks. Updated by npm.</dd>
+      </div>
+      <div>
+        <dt>The starter</dt>
+        <dd>The files <code>init</code> creates once to get you running: config, Cloudflare files, optional CI. Yours from then on.</dd>
+      </div>
+      <div>
+        <dt>Your site</dt>
+        <dd>The project that results: your content, your config, your overrides, built on the integration.</dd>
+      </div>
+    </dl>
+    <Compare />
   </Section>
 
-  <Section id="ship" title="From nothing to a preview URL" intro="Real commands, and how long each step took on a fresh run with a warm npm cache.">
-    <span slot="header" class="lp-num" aria-hidden="true">{num('ship')}</span>
+  <Section id="included" title="Also included" intro="The rest of what the integration sets up, each with its guide.">
+    <Kit />
+  </Section>
+
+  <Section
+    id="start"
+    tone="surface"
+    title="Create, customise, deploy"
+    intro="Real commands, and how long each step took on a fresh run with a warm npm cache. CI is a separate, optional step."
+  >
+    <span slot="header" class="lp-num" aria-hidden="true">{num('start')}</span>
     <Flow />
   </Section>
 
-  <GalleryStrip
-    title="Gallery: the parts of this site"
-    intro="Each one is running on this site right now."
-    limit={6}
-  />
-
-  <LatestPosts title="From the blog" intro="Notes on how the template works and why." limit={3} />
-
-  <Section
-    id="upgrade"
-    title="Install it, don’t copy it"
-    intro="A copied starter is yours forever, including every fix you will never get. An installed one moves with you."
-  >
-    <span slot="header" class="lp-num" aria-hidden="true">{num('upgrade')}</span>
-    <Compare />
+  <Section id="faq" title="Before you try it">
+    <Faq />
   </Section>
 
   <CallToAction
     title="Give your project a site"
-    body="One command to start, one file to configure. Pixel Studio, a pixel-art character engine, was the first project built on it."
-    primary={{ label: 'Read the docs', href: '/docs/' }}
+    body="One command creates a site that builds as it is. The quick start takes you from there to your own docs and a deploy."
+    primary={{ label: 'Get started', href: quickStart }}
     secondary={{ label: 'Source on GitHub', href: config.repo }}
   >
     {config.install && <InstallCommand command={config.install} label="Start a project site" />}

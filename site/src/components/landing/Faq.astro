@@ -1,0 +1,73 @@
+---
+// The questions that decide whether someone tries the command. Each answer is short and links to the page with
+// the details; keep them in step with those pages (existing-repo, deploying, upgrading, the docs overview).
+const faqs = [
+  {
+    q: 'Do I need to move my documentation?',
+    a: `No. Point <code>externalDocs</code> at the folder you already have, for example
+      <code>{ dir: '../docs', route: 'reference', label: 'Reference' }</code>. The files stay where they are and keep
+      reading well on GitHub; the site gives them a sidebar, search and working links.`,
+    href: '/docs/guides/docs/',
+    more: 'Mounting your docs',
+  },
+  {
+    q: 'Can I add it to my existing repository?',
+    a: `Yes. The usual setup is a new Astro project in a folder next to your code, such as <code>website/</code>,
+      created with <code>init website</code>. It mounts <code>../docs</code> and serves your demos from where they
+      are. The documented setup is a site of its own, rather than one added to an Astro app you already run.`,
+    href: '/docs/existing-repo/',
+    more: 'Add it to an existing repo',
+  },
+  {
+    q: 'Is Cloudflare required?',
+    a: `No. A build is static files in <code>dist/</code>, which any static host can serve. The starter comes set up
+      for Cloudflare Workers: <code>npm run deploy</code> from your machine, and, if you opt in with
+      <code>init --ci</code>, a GitHub workflow with a preview per pull request.`,
+    href: '/docs/guides/deploying/',
+    more: 'Deploying',
+  },
+  {
+    q: 'How does this relate to Starlight?',
+    a: `The docs are Starlight, configured for you. The integration adds what a project site needs around them:
+      the landing page, mounted docs folders, live examples, a gallery, a blog, mirrored demos and
+      <code>llms.txt</code>, under one theme. Anything else goes straight to Starlight through the
+      <code>starlight</code> option, so its plugins and components work as documented.`,
+    href: '/docs/',
+    more: 'Overview',
+  },
+  {
+    q: 'What changes when I update?',
+    a: `<code>npm install astro-project-site@latest</code> updates the integration: layouts, docs pipeline, components,
+      checks. The files <code>init</code> copied (config, <code>wrangler.jsonc</code>, CI) are yours and never change
+      by themselves. If you use CI, move its workflow pin to the same release.`,
+    href: '/docs/guides/upgrading/',
+    more: 'Upgrading',
+  },
+  {
+    q: 'What should I expect during the beta?',
+    a: `Releases are on npm under the <code>beta</code> tag. Before 1.0 a minor version may change options; the
+      changelog says how, and the options check names any option that no longer fits, so the build tells you what
+      to fix. It needs Node 22.23.4+ (or 24), Astro 7.4.7+ and Starlight 0.43+.`,
+    href: 'https://github.com/pavelpascari/astro-project-site/blob/main/packages/astro-project-site/CHANGELOG.md',
+    more: 'Changelog',
+  },
+];
+---
+
+<div class="faq">
+  {
+    faqs.map((f) => (
+      <details class="faq-item">
+        <summary>{f.q}</summary>
+        <div class="faq-a">
+          <p set:html={f.a} />
+          <p>
+            <a href={f.href}>
+              {f.more} <span aria-hidden="true">→</span>
+            </a>
+          </p>
+        </div>
+      </details>
+    ))
+  }
+</div>

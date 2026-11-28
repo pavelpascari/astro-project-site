@@ -247,7 +247,7 @@ export function run(source, mount, ctx) {
   for (const m of o.mirrors ?? []) routes.push([`/${trim(String(m.to))}/`, `${m.from}, served byte for byte`]);
   if (o.llms !== false) routes.push(['/llms.txt', 'and /llms-full.txt, the docs for LLMs']);
   const worker = slug(String(o.name));
-  routes.push([`pr-12-${worker}.…workers.dev`, 'a preview for every pull request (the starter’s CI)']);
+  routes.push([`pr-12-${worker}.…workers.dev`, 'with init --ci: a preview for every pull request']);
 
   const box = document.createElement('div');
   box.className = 'cp';
@@ -279,5 +279,5 @@ export function run(source, mount, ctx) {
 
   const lines = source.split('\n').filter((l) => l.trim() && !/^\s*\/\//.test(l)).length;
   const note = missing.length ? ` (…${missing.join(', ')}: not resolved in this preview)` : '';
-  ctx.status(`ok: ${lines} lines of config → ${routes.length - 1} routes and a preview per PR${note}`, 'ok');
+  ctx.status(`ok: ${lines} lines of config → ${routes.length - 1} routes${note}`, 'ok');
 }

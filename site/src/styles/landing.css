@@ -5,7 +5,7 @@
  */
 
 .lp {
-  --lp-grid: color-mix(in oklab, var(--site-text) 7%, transparent);
+  --lp-grid: color-mix(in oklab, var(--site-text) 5%, transparent);
   --lp-mono-label: 600 0.75rem / 1.2 var(--site-font-mono);
   overflow-x: clip;
 }
@@ -31,18 +31,12 @@
     linear-gradient(to bottom, var(--lp-grid) 1px, transparent 1px);
   background-size: 2.5rem 2.5rem;
   background-position: center top;
-  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 25%, transparent 80%);
+  mask-image: radial-gradient(ellipse 70% 45% at 50% 0%, #000 10%, transparent 70%);
 }
 .lp-hero-copy {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem 3rem;
-  align-items: end;
-}
-@media (min-width: 64rem) {
-  .lp-hero-copy {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  }
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 .lp-eyebrow {
   display: flex;
@@ -65,24 +59,33 @@
 }
 .lp-hero h1 {
   margin: 0;
-  font-size: clamp(2.375rem, 1.1rem + 5.2vw, 5rem);
+  font-size: clamp(2.25rem, 1.1rem + 4.2vw, 4.25rem);
   font-weight: 800;
-  line-height: 1.02;
+  line-height: 1.04;
   letter-spacing: -0.04em;
-  max-width: 13ch;
+  max-width: 19ch;
+  text-wrap: balance;
 }
 .lp-lead {
-  margin: 0 0 1.5rem;
-  max-width: 34rem;
+  margin: 1.25rem 0 1.75rem;
+  max-width: 42rem;
   font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
   line-height: 1.55;
   color: var(--site-muted);
+}
+.lp-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
 }
 .lp-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-bottom: 1rem;
+}
+.lp-start .install {
+  margin: 0;
 }
 .lp .install {
   max-width: 100%;
@@ -90,9 +93,47 @@
 .lp-hero-demo {
   margin-top: clamp(2rem, 1rem + 3vw, 3.5rem);
 }
+.lp-demo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 0.75rem;
+}
 .lp-demo-note {
-  margin: 0 0 0.75rem;
+  margin: 0;
+  font-size: 1rem;
+}
+.lp-demo-note strong {
+  color: var(--site-text);
+}
+.lp-demo-then {
+  margin-inline-start: 0.35rem;
+  color: var(--site-muted);
+}
+.lp-demo-more {
   font-size: 0.9375rem;
+  color: var(--site-muted);
+}
+.lp-full {
+  margin-top: 1.25rem;
+}
+.lp-full summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+  color: var(--site-link);
+  cursor: pointer;
+}
+.lp-full summary:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 2px;
+}
+.lp-full-note {
+  max-width: 48rem;
+  margin: 0.25rem 0 1rem;
   color: var(--site-muted);
 }
 .lp-dot {
@@ -139,6 +180,11 @@
 }
 .lp .live-ex__editor {
   min-height: 12rem;
+}
+/* The hero's short config: no inner scrolling, and long lines wrap instead of running off. */
+#live-config .live-ex__editor {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 /* Dark: code panels on the site's own code background instead of the syntax theme's. */
 :root[data-theme='dark'] .lp .live-ex .expressive-code {
@@ -189,81 +235,218 @@
   min-height: 2.75rem;
 }
 
-/* ── What's in the box ────────────────────────────────────────────────────────── */
+/* ── Built with it ─────────────────────────────────────────────────────────── */
+
+.ex {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 2.5rem 2rem;
+}
+.ex-item {
+  display: flex;
+  flex-direction: column;
+}
+.ex-shot {
+  order: -1;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  margin-bottom: 1.1rem;
+  border: 1px solid var(--site-border);
+  border-radius: var(--site-radius);
+  box-shadow: var(--site-shadow);
+}
+.ex-label {
+  order: -1;
+  margin: 0 0 0.6rem;
+  font: var(--lp-mono-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--site-link);
+}
+.ex-item h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+}
+.ex-body {
+  margin: 0 0 0.5rem;
+  color: var(--site-muted);
+  line-height: 1.55;
+}
+.ex-link {
+  margin: auto 0 0;
+  font-weight: 600;
+}
+.ex-link a,
+.lp-why-list a,
+.faq-a a,
+.flow-link a,
+.kit-item a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.75rem;
+}
+
+/* ── Three reasons ────────────────────────────────────────────────────────────── */
+
+.lp-why {
+  padding-block: 0 calc(var(--site-space) * 4);
+}
+.lp-why-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem 2rem;
+}
+.lp-why-list li {
+  display: flex;
+  flex-direction: column;
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--site-text);
+}
+.lp-why-list h3 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.lp-why-list p {
+  margin: 0 0 0.5rem;
+  color: var(--site-muted);
+  line-height: 1.55;
+}
+.lp-why-list a {
+  margin-top: auto;
+  font-weight: 600;
+}
+
+/* ── Also included ────────────────────────────────────────────────────────────── */
 
 .kit {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   gap: 0 calc(var(--site-space) * 2);
 }
 .kit-item {
   display: flex;
   flex-direction: column;
-  padding: 1.25rem 0 1.5rem;
+  padding: 0.5rem 0 0.75rem;
   border-top: 1px solid var(--site-border);
 }
-.kit-item h3 {
-  margin: 0 0 0.35rem;
-  font-size: 1.125rem;
-  letter-spacing: -0.01em;
-}
-.kit-key {
-  order: -1;
-  margin: 0 0 0.6rem;
-}
-.kit-key code {
-  font: var(--lp-mono-label);
-  font-size: 0.8125rem;
-  color: var(--site-link);
+.kit-item a {
+  min-height: 2.25rem;
+  font-weight: 650;
 }
 .kit-body {
+  color: var(--site-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* ── Ownership terms ──────────────────────────────────────────────────────────── */
+
+.lp-terms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem 2rem;
+  margin: 0 0 2.5rem;
+}
+.lp-terms dt {
+  margin-bottom: 0.3rem;
+  font: var(--lp-mono-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--site-link);
+}
+.lp-terms dd {
   margin: 0;
   color: var(--site-muted);
-  font-size: 0.975rem;
   line-height: 1.55;
 }
 
-/* ── Live section ─────────────────────────────────────────────────────────────── */
+/* ── FAQ ──────────────────────────────────────────────────────────────────────── */
+
+.faq {
+  max-width: 50rem;
+  border-bottom: 1px solid var(--site-border);
+}
+.faq-item {
+  border-top: 1px solid var(--site-border);
+}
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+  padding-block: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item summary::after {
+  content: '+';
+  flex: none;
+  font: 400 1.5rem/1 var(--site-font-mono);
+  color: var(--site-link);
+}
+.faq-item[open] summary::after {
+  content: '−';
+}
+.faq-item summary:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 2px;
+}
+.faq-a {
+  padding-bottom: 1rem;
+  color: var(--site-muted);
+  line-height: 1.6;
+}
+.faq-a p {
+  margin: 0 0 0.25rem;
+}
+
+/* ── Live demo (inside "One coherent site") ───────────────────────────────── */
 
 .lp-live {
   display: grid;
-  gap: 1.5rem 2.5rem;
+  gap: 1rem 2.5rem;
   align-items: start;
-}
-.lp-live-how {
-  display: grid;
-  gap: 0.5rem 2.5rem;
-  align-items: start;
-  color: var(--site-muted);
+  margin-top: calc(var(--site-space) * 3);
 }
 @media (min-width: 56rem) {
-  .lp-live-how {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .lp-live-how .lp-snippet {
-    grid-row: span 2;
+  .lp-live {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 }
-.lp-live-how p {
-  margin: 0;
+.lp-live-text h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
 }
-.lp-live-how p:last-child {
+.lp-live-text p {
   margin: 0;
-}
-.lp-snippet {
-  margin: 0 0 1rem;
-  padding: 0.9rem 1rem;
-  border-radius: var(--site-radius-sm);
-  background: var(--site-code-bg);
-  color: var(--site-code-text);
-  font-size: 0.8125rem;
+  color: var(--site-muted);
   line-height: 1.6;
-  overflow-x: auto;
 }
-.lp-snippet:focus-visible,
 .flow-term:focus-visible {
   outline: 2px solid var(--site-focus);
   outline-offset: 2px;
@@ -419,6 +602,10 @@ theme-playground {
   font-size: 0.8125rem;
   color: var(--site-text);
 }
+.flow-link {
+  margin: 0.5rem 0 0;
+  font-weight: 600;
+}
 .flow-time svg {
   flex: none;
   color: var(--site-link);
@@ -533,15 +720,10 @@ theme-playground {
   }
 }
 
-/* ── Gallery strip and CTA ────────────────────────────────────────────────────── */
+/* ── Call to action ───────────────────────────────────────────────────────────── */
 
-.lp #gallery .more a,
 .lp .cta .site-btn {
   min-height: 2.75rem;
-}
-.lp #gallery .more a {
-  display: inline-flex;
-  align-items: center;
 }
 .lp .cta .panel {
   position: relative;

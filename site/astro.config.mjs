@@ -17,7 +17,7 @@ export default defineConfig({
       install: 'npx astro-project-site@beta init my-site',
       nav: [
         { label: 'Docs', href: '/docs/' },
-        { label: 'Gallery', href: '/gallery/' },
+        { label: 'Examples', href: '/#examples' },
         { label: 'Blog', href: '/blog/' },
       ],
       mirrors: [{ from: '../starters/default/example/apps', to: 'apps' }],
