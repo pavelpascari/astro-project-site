@@ -2,7 +2,9 @@
 # request that "Prepare release" (release-prepare.yml) opens. Run it by hand on main to retry a release.
 #
 #   build (read-only token, no OIDC):
-#     1. reads the package version and finds the commit that set it; stops if the tag v<version> exists already
+#     1. reads the package version (stops if the tag v<version> exists already) and the commit to release: the
+#        merged commit, or on a retry the first-parent commit on main that set the version; checks that the
+#        `release` environment has a required reviewer
 #        (any other change to package.json lands here too, and ends at this step)
 #     2. at that commit: runs the tests and the full build, packs the package, writes its SHA-256 and extracts the
 #        version's CHANGELOG section
@@ -61,7 +63,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # the history of package.json, to find the commit that set the version
+          fetch-depth: 0 # main's history, to find the release commit on a retry
           persist-credentials: false
 
       - name: Version, and whether it is released
@@ -78,19 +80,44 @@ jobs:
             echo "release=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # The commit where package.json got this version: the release commit, even on a later retry.
-          sha=""
-          for c in $(git log --format=%H -- packages/astro-project-site/package.json); do
-            [ "$(git show "$c:packages/astro-project-site/package.json" | node -p "JSON.parse(require('fs').readFileSync(0)).version")" = "$version" ] || break
-            sha=$c
-          done
-          [ -n "$sha" ] || { echo "::error title=No release commit::no commit sets version $version"; exit 1; }
+          # What is released is what was merged. On a merge: exactly the pushed commit. On a retry by hand: the
+          # commit on main's first-parent line (merges and squashes into main, never a commit from inside a merged
+          # branch) where package.json got this version.
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            sha=$GITHUB_SHA
+          else
+            sha=""
+            for c in $(git log --first-parent --format=%H -- packages/astro-project-site/package.json); do
+              [ "$(git show "$c:packages/astro-project-site/package.json" | node -p "JSON.parse(require('fs').readFileSync(0)).version")" = "$version" ] || break
+              sha=$c
+            done
+            [ -n "$sha" ] || { echo "::error title=No release commit::no commit on main sets version $version"; exit 1; }
+          fi
           echo "Releasing $version from $sha"
+          {
+            echo "### Release $version"
+            echo
+            echo "From commit [\`$sha\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$sha). Approving the \`release\` environment publishes exactly this commit's build."
+          } >> "$GITHUB_STEP_SUMMARY"
           {
             echo "release=true"; echo "version=$version"; echo "sha=$sha"
             case "$version" in *-*) echo "dist_tag=beta"; echo "prerelease=true";;
                                *)   echo "dist_tag=latest"; echo "prerelease=false";; esac
           } >> "$GITHUB_OUTPUT"
+
+      # The publish job's only human check is the environment's required reviewer. If `release` were missing or
+      # unprotected, GitHub would run the job without waiting, so refuse to go on unless the rule is there.
+      - name: The release environment needs a reviewer
+        if: steps.version.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rules=$(gh api "repos/$GITHUB_REPOSITORY/environments/release" --jq '[.protection_rules[].type] | join(" ")' 2>/dev/null) || {
+            echo "::error title=No release environment::create the 'release' environment with a required reviewer before releasing (see the top of this file)"; exit 1; }
+          case " $rules " in
+            *" required_reviewers "*) echo "release environment rules: $rules" ;;
+            *) echo "::error title=Unprotected release environment::the 'release' environment has no required reviewer (rules: ${rules:-none}); add one before releasing"; exit 1 ;;
+          esac
 
       - name: Check out the release commit
         if: steps.version.outputs.release == 'true'
