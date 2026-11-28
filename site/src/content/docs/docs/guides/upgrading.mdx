@@ -10,15 +10,19 @@ A site has two kinds of code: the **package** (`astro-project-site` in `node_mod
 
 ## The package
 
+Read the [changelog](https://github.com/pavelpascari/astro-project-site/blob/main/packages/astro-project-site/CHANGELOG.md)
+first, then update:
+
 ```sh
-npm install astro-project-site@latest
+npm install astro-project-site@beta
 npm run build
 ```
 
-- Read the [changelog](https://github.com/pavelpascari/astro-project-site/blob/main/packages/astro-project-site/CHANGELOG.md)
-  first. Before 1.0, a minor version (0.1 → 0.2) may change options; the options validator names any option that
+During the beta, releases are published under the `beta` tag, the same one `init` uses; after 1.0, use `@latest`.
+
+- Before 1.0, a minor version (0.1 → 0.2) may change options; the options validator names any option that
   no longer exists or changed type, so a build tells you what to fix.
-- Peer dependencies: `astro` ^7.3 and `@astrojs/starlight` ^0.43. Upgrade them together with the package when a
+- Peer dependencies: `astro` ^7.4.7 and `@astrojs/starlight` ^0.43.1. Upgrade them together with the package when a
   release raises them (`npm install astro@latest @astrojs/starlight@latest`).
 - `npm run build` runs type checks, the links validator and `docs:check`; a green build is a good sign nothing
   silently changed. Regenerate generated blocks if your generators read package files: `npm run docs:gen`.

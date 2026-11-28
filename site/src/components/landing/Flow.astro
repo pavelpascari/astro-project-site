@@ -22,10 +22,12 @@ const files = starter ? count(starter) : undefined;
 const steps = [
   {
     title: 'Create',
-    body: 'Copies the starter, a complete site that builds as it is, and names it after the folder. It never overwrites a file unless you pass --force.',
+    body: 'Copies the starter, a complete site that builds as it is, and names it after the folder. Add --ci to include the GitHub Actions workflow for checks and pull-request previews; you can also add it later. init never overwrites a file unless you pass --force.',
     time: 'init + install ≈ 15 s',
     lines: [
       { cmd: 'npx astro-project-site@beta init my-site' },
+      { note: '# or, with the CI workflow:' },
+      { cmd: 'npx astro-project-site@beta init my-site --ci' },
       { out: `Created "My Site" in ~/code/my-site${files ? ` (${files} files)` : ''}.` },
       { cmd: 'cd my-site && npm install' },
     ],
@@ -44,17 +46,18 @@ const steps = [
   },
   {
     title: 'Optional: previews in CI',
-    body: 'Pass --ci to init (or add the workflow later) and GitHub Actions checks every pull request and gives it its own URL. It needs two Cloudflare secrets in the repository.',
+    body: 'If you created the site with --ci, its workflow is in .github/workflows/site.yml. Add a Cloudflare API token and your account ID as repository secrets, and GitHub Actions checks every pull request and gives it its own URL.',
     time: 'a preview per PR · next on main · production on v* tags',
-    link: { href: '/docs/guides/deploying/#ci-optional', label: 'Set up CI and previews' },
+    link: { href: '/docs/guides/deploying/#ci-optional', label: 'Add CI to an existing site' },
     lines: [
-      { cmd: 'npx astro-project-site@beta init my-site --ci' },
+      { cmd: 'gh secret set CLOUDFLARE_API_TOKEN' },
+      { cmd: 'gh secret set CLOUDFLARE_ACCOUNT_ID' },
       { cmd: 'git push origin my-branch' },
       { out: 'pull request → https://pr-12-my-site.<you>.workers.dev' },
     ],
   },
 ];
-------
+---
 
 <ol class="flow" role="list">
   {
@@ -84,7 +87,7 @@ const steps = [
           )}
         </div>
         <pre class="flow-term" tabindex="0" aria-label={`Terminal: ${s.title}`}><code>{s.lines.map((l) =>
-          'cmd' in l ? <span class="flow-cmd"><span class="flow-prompt" aria-hidden="true">$ </span>{l.cmd}{'\n'}</span> : <span class="flow-out">{l.out}{'\n'}</span>,
+          'cmd' in l ? <span class="flow-cmd"><span class="flow-prompt" aria-hidden="true">$ </span>{l.cmd}{'\n'}</span> : 'note' in l ? <span class="flow-note">{l.note}{'\n'}</span> : <span class="flow-out">{l.out}{'\n'}</span>,
         )}</code></pre>
       </li>
     ))

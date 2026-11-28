@@ -4,6 +4,7 @@
 // you see is always the file you would ship. "Apply to this page" puts the same tokens on the whole page.
 import { Live } from 'astro-project-site/components';
 import { palettes, paletteCss } from './palettes';
+import CodeToggle from './CodeToggle.astro';
 
 const initial = paletteCss(palettes.signal);
 const presets = Object.fromEntries(Object.entries(palettes).map(([k, p]) => [k, paletteCss(p)]));
@@ -30,6 +31,7 @@ const presets = Object.fromEntries(Object.entries(palettes).map(([k, p]) => [k, 
       <button type="button" class="tpc-apply site-btn" aria-pressed="false" data-apply>Apply to this page</button>
     </div>
   </div>
+  <CodeToggle show="Show the CSS" hide="Hide the CSS">
   <Live
     code={initial}
     lang="css"
@@ -42,6 +44,7 @@ const presets = Object.fromEntries(Object.entries(palettes).map(([k, p]) => [k, 
     height={320}
     debounce={150}
   />
+  </CodeToggle>
 </theme-playground>
 
 <script>

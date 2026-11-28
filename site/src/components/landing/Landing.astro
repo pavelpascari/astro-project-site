@@ -18,6 +18,7 @@ import Flow from './Flow.astro';
 import Compare from './Compare.astro';
 import Examples from './Examples.astro';
 import Faq from './Faq.astro';
+import CodeToggle from './CodeToggle.astro';
 import '../../styles/landing.css';
 
 // The hero's first config: complete, and short enough to read at a glance. The three lines worth changing are
@@ -123,7 +124,7 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
           title="site/astro.config.mjs"
           id="live-config-full"
           runner="/landing-assets/runners/config-preview.js"
-          options={{ version: config.version, spreads, ownPages }}
+          options={{ version: config.version, spreads, ownPages, routesOpen: true }}
           preview="side"
           editable
           lazy
@@ -192,10 +193,11 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
         <h3>Demos that run next to their code</h3>
         <p>
           <code>&lt;Live&gt;</code> renders HTML as it is, or hands the code to a runner: a plain module of yours. This
-          one is the starter’s pixel engine, served from a mirrored folder. In a docs page it is one component around
-          a code block. <a href="/docs/guides/live-examples/">How live examples work</a>
+          one is the starter’s pixel engine, served from a mirrored folder: open its code and change a colour. In a
+          docs page it is one component around a code block. <a href="/docs/guides/live-examples/">How live examples work</a>
         </p>
       </div>
+      <CodeToggle show="Try the live example" hide="Hide the code">
       <Live
         code={sprite}
         lang="json"
@@ -208,6 +210,7 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
         lazy
         height={160}
       />
+      </CodeToggle>
     </div>
   </Section>
 

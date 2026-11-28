@@ -1,5 +1,6 @@
 // <Live runner> for the landing hero: reads an astro.config.mjs, finds the projectSite({...}) call and draws what
-// that config produces: the header and hero of the site, and every route it serves.
+// that config produces: the header and hero of the site, and (in a disclosure, open with options.routesOpen) every
+// route it serves.
 //
 // The config is parsed, never evaluated (a small object-literal parser: strings, numbers, booleans, arrays, objects,
 // comments, trailing commas, `...spread`). Spreads are filled from ctx.options.spreads. Validation mirrors the
@@ -249,6 +250,10 @@ export function run(source, mount, ctx) {
   const worker = slug(String(o.name));
   routes.push([`pr-12-${worker}.…workers.dev`, 'with init --ci: a preview for every pull request']);
 
+  // The route list's disclosure keeps its state across re-runs (each edit redraws the preview).
+  const example = mount.closest('live-example');
+  const routesOpen = example?.dataset.routesOpen ? example.dataset.routesOpen === 'true' : !!ctx.options.routesOpen;
+
   const box = document.createElement('div');
   box.className = 'cp';
   if (accent) box.style.setProperty('--cp-accent', accent);
@@ -273,9 +278,14 @@ export function run(source, mount, ctx) {
           : ''
       }
     </div>
-    <p class="cp-routes-label">Serves</p>
-    <ul class="cp-routes">${routes.map(([r, what]) => `<li><code>${esc(r)}</code><span>${esc(what)}</span></li>`).join('')}</ul>`;
+    <details class="cp-more"${routesOpen ? ' open' : ''}>
+      <summary>Included pages and outputs <span class="cp-count">${routes.length}</span></summary>
+      <ul class="cp-routes">${routes.map(([r, what]) => `<li><code>${esc(r)}</code><span>${esc(what)}</span></li>`).join('')}</ul>
+    </details>`;
   mount.append(box);
+  box.querySelector('.cp-more')?.addEventListener('toggle', (e) => {
+    if (example) example.dataset.routesOpen = String(/** @type {HTMLDetailsElement} */ (e.currentTarget).open);
+  });
 
   const lines = source.split('\n').filter((l) => l.trim() && !/^\s*\/\//.test(l)).length;
   const note = missing.length ? ` (…${missing.join(', ')}: not resolved in this preview)` : '';

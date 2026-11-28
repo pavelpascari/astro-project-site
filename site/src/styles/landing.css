@@ -19,7 +19,7 @@
 .lp-hero {
   position: relative;
   isolation: isolate;
-  padding-block: clamp(2.5rem, 1rem + 6vw, 6rem) clamp(2rem, 1rem + 3vw, 4rem);
+  padding-block: clamp(1.75rem, 0.75rem + 3vw, 3.25rem) clamp(2rem, 1rem + 3vw, 4rem);
 }
 .lp-hero::before {
   content: '';
@@ -42,7 +42,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin: 0 0 1.25rem;
+  margin: 0 0 1rem;
   font: var(--lp-mono-label);
   letter-spacing: 0.04em;
 }
@@ -67,7 +67,7 @@
   text-wrap: balance;
 }
 .lp-lead {
-  margin: 1.25rem 0 1.75rem;
+  margin: 1rem 0 1.5rem;
   max-width: 42rem;
   font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
   line-height: 1.55;
@@ -91,7 +91,7 @@
   max-width: 100%;
 }
 .lp-hero-demo {
-  margin-top: clamp(2rem, 1rem + 3vw, 3.5rem);
+  margin-top: clamp(1.5rem, 0.75rem + 2vw, 2.25rem);
 }
 .lp-demo-head {
   display: flex;
@@ -181,10 +181,41 @@
 .lp .live-ex__editor {
   min-height: 12rem;
 }
-/* The hero's short config: no inner scrolling, and long lines wrap instead of running off. */
+/* The hero's short config: no inner scrolling, and long lines wrap instead of running off. Lines 7–9 (name,
+   tagline, accent: the ones the note invites you to change) are tinted; the band scrolls with the text. If an edit
+   adds lines above them the band stays put, which is fine for a hint. */
 #live-config .live-ex__editor {
+  --hl-top: calc(var(--ec-codePadBlk, 0.85rem) + 6lh);
+  --hl-bottom: calc(var(--ec-codePadBlk, 0.85rem) + 9lh);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  background-image: linear-gradient(
+    to bottom,
+    transparent var(--hl-top),
+    color-mix(in oklab, var(--site-accent) 16%, transparent) var(--hl-top),
+    color-mix(in oklab, var(--site-accent) 16%, transparent) var(--hl-bottom),
+    transparent var(--hl-bottom)
+  );
+  background-attachment: local;
+}
+
+/* <CodeToggle>: the result first, the code on request (only once the element is defined, so no-JS shows code). */
+code-toggle {
+  display: block;
+}
+code-toggle:defined:not([data-open]) :is(.live-ex__code, .live-ex__bar, .live-ex__caption) {
+  display: none;
+}
+code-toggle:defined:not([data-open]) live-example.live-ex--side .live-ex__figure {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'preview';
+}
+code-toggle:defined:not([data-open]) .live-ex__preview {
+  border-radius: 0.5rem;
+}
+.code-toggle-btn {
+  margin-top: 0.75rem;
+  min-height: 2.75rem;
 }
 /* Dark: code panels on the site's own code background instead of the syntax theme's. */
 :root[data-theme='dark'] .lp .live-ex .expressive-code {
@@ -625,6 +656,10 @@ theme-playground {
   color: color-mix(in oklab, var(--site-accent) 65%, #fff);
   user-select: none;
 }
+.flow-note {
+  color: color-mix(in oklab, var(--site-code-text) 55%, var(--site-code-bg));
+  font-style: italic;
+}
 .flow-out {
   color: color-mix(in oklab, var(--site-code-text) 70%, var(--site-code-bg));
 }
@@ -846,7 +881,7 @@ theme-playground {
   color: var(--site-muted);
 }
 .cp-hero {
-  padding: 1.5rem 1rem 1.35rem;
+  padding: 2.75rem 1rem 2.5rem;
   text-align: center;
   background:
     radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in oklab, var(--cp-a) 14%, transparent), transparent 70%),
@@ -854,7 +889,7 @@ theme-playground {
 }
 .cp-title {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 2rem;
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -889,13 +924,30 @@ theme-playground {
   font-size: 0.75rem;
   overflow-wrap: anywhere;
 }
-.cp-routes-label {
-  margin: 0.25rem 0 0;
+.cp-more summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
   font: var(--lp-mono-label);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--site-muted);
+  cursor: pointer;
+}
+.cp-more summary:hover {
+  color: var(--site-text);
+}
+.cp-more summary:focus-visible {
+  outline: 2px solid var(--site-focus);
+  outline-offset: 2px;
+}
+.cp-count {
+  padding: 0 0.4rem;
+  border: 1px solid var(--site-border);
+  border-radius: 999px;
+  letter-spacing: 0;
 }
 .cp-routes {
   list-style: none;
