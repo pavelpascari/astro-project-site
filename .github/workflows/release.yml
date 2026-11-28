@@ -12,15 +12,16 @@
 #     3. waits for approval in the `release` environment: the human check before anything is published
 #     4. publishes the same tarball to npm through trusted publishing (OIDC: no token, provenance attached),
 #        `--tag beta` for pre-releases and `latest` otherwise
-#     5. tags that commit v<version> and creates the GitHub release (a pre-release for versions with a `-`), with the
+#     5. tags that commit v<version> (pushed with the release deploy key; the tag push runs CI, which deploys the
+#        site to production) and creates the GitHub release (a pre-release for versions with a `-`), with the
 #        tarball, the checksum and the CHANGELOG section as notes
-#     6. starts CI on the tag, which deploys the site to production (a tag created with the workflow's token does
-#        not trigger workflows by itself)
 #
 # One-time setup:
 #   - GitHub: a `release` environment with you as required reviewer and deployments limited to main
 #     (Settings → Environments). Without it GitHub creates an unprotected one and nothing waits for approval.
-#   - GitHub: the "release tags" ruleset lets GitHub Actions create v* tags (bypass list), since this workflow tags.
+#   - GitHub: a deploy key with write access (Settings → Deploy keys), its private key stored as the secret
+#     RELEASE_DEPLOY_KEY of the `release` environment, and "Deploy keys" in the bypass list of the "release tags"
+#     ruleset, so this workflow can create v* tags.
 #   - npm: astro-project-site → Settings → Trusted publishing → GitHub Actions: user `pavelpascari`, repository
 #     `astro-project-site`, workflow `release.yml` (keep this file name), environment `release`, "Allow npm
 #     publish" ticked.
@@ -189,7 +190,6 @@ jobs:
     permissions:
       contents: write # create the tag, the GitHub release and upload its assets
       id-token: write # npm trusted publishing (OIDC) and provenance
-      actions: write # start CI on the tag (the production site deploy)
     steps:
       # Trusted publishing needs npm 11.5.1+ (Node 24 ships 11.x).
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -239,11 +239,41 @@ jobs:
           echo "$out"
           echo "### astro-project-site@$VERSION is on npm (tag \`$DIST_TAG\`)" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Tag and GitHub release
+      # The tag is pushed with the release deploy key: the "release tags" ruleset lets deploy keys create v* tags,
+      # and on a repository owned by a user GitHub Actions itself cannot be allowed to (only an organisation can
+      # list it). The key is a secret of the `release` environment, so this job only has it once the release is
+      # approved. A push made with a deploy key triggers workflows, unlike one made with the workflow's token, so
+      # CI runs on the tag and deploys the site to production.
+      - name: Tag the release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_KEY: ${{ secrets.RELEASE_DEPLOY_KEY }}
+          VERSION: ${{ needs.build.outputs.version }}
+          SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          tag="v$VERSION"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" > /dev/null 2>&1; then
+            echo "::notice title=Tagged already::$tag exists"; exit 0
+          fi
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::error title=No deploy key::the release environment has no RELEASE_DEPLOY_KEY secret (see the top of this file)"; exit 1
+          fi
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/deploy_key"
+          # GitHub's SSH host keys, from its API over HTTPS, so the push cannot go to anyone else.
+          gh api meta --jq '.ssh_keys[] | "github.com " + .' > "$RUNNER_TEMP/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts"
+          # Pushing a tag needs the commit locally: fetch just that commit (read-only, over HTTPS), then push.
+          git init -q "$RUNNER_TEMP/tag"
+          cd "$RUNNER_TEMP/tag"
+          git fetch -q --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$SHA"
+          git push "git@github.com:$GITHUB_REPOSITORY.git" "$SHA:refs/tags/$tag"
+          rm -f "$RUNNER_TEMP/deploy_key"
+
+      - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
-          SHA: ${{ needs.build.outputs.sha }}
           FILE: ${{ steps.file.outputs.file }}
           PRERELEASE: ${{ needs.build.outputs.prerelease }}
         run: |
@@ -253,12 +283,6 @@ jobs:
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release upload "$tag" "$FILE" "$FILE.sha256" --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$tag" "$FILE" "$FILE.sha256" --repo "$GITHUB_REPOSITORY" --target "$SHA" \
+            gh release create "$tag" "$FILE" "$FILE.sha256" --repo "$GITHUB_REPOSITORY" --verify-tag \
               --title "astro-project-site $tag" --notes-file "$RUNNER_TEMP/release/notes.md" "${flags[@]}"
           fi
-
-      - name: Deploy the site to production
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.build.outputs.version }}
-        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "v$VERSION" -f production=true
