@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-beta.9 - 2026-11-28
+
 ### Changed
 
 - Releases are automated. A "Prepare release" workflow opens the release pull request (version bumps, pins,
