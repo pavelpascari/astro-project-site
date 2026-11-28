@@ -157,14 +157,18 @@ jobs:
           token: ${{ secrets.SOURCE_REPO_TOKEN || github.token }}
           persist-credentials: false
 
-      # actions/setup-node rejects paths containing '.' or '..' segments, so normalise them first.
+      # actions/setup-node and actions/upload-artifact reject paths containing '.' or '..' segments (a site at the
+      # repository root has working-directory '.'), so normalise them first.
       - name: Resolve paths
         id: paths
         working-directory: .
         env:
           REPO_DIR: ${{ github.event.repository.name }}
+          SITE_DIR: ${{ inputs.working-directory }}
           INSTALL_DIR: ${{ inputs.install-directory || inputs.working-directory }}
-        run: echo "install=$(realpath -m --relative-to=. "$REPO_DIR/$INSTALL_DIR")" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "site=$(realpath -m --relative-to=. "$REPO_DIR/$SITE_DIR")" >> "$GITHUB_OUTPUT"
+          echo "install=$(realpath -m --relative-to=. "$REPO_DIR/$INSTALL_DIR")" >> "$GITHUB_OUTPUT"
 
       # The npm cache is fine here: this job holds no secrets and deploys nothing, and npm ci checks every package
       # against package-lock.json's integrity hashes.
@@ -213,7 +217,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
-          path: ${{ github.event.repository.name }}/${{ inputs.working-directory }}/dist
+          path: ${{ steps.paths.outputs.site }}/dist
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
@@ -270,8 +274,11 @@ jobs:
         working-directory: .
         env:
           REPO_DIR: ${{ github.event.repository.name }}
+          SITE_DIR: ${{ inputs.working-directory }}
           INSTALL_DIR: ${{ inputs.install-directory || inputs.working-directory }}
-        run: echo "install=$(realpath -m --relative-to=. "$REPO_DIR/$INSTALL_DIR")" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "site=$(realpath -m --relative-to=. "$REPO_DIR/$SITE_DIR")" >> "$GITHUB_OUTPUT"
+          echo "install=$(realpath -m --relative-to=. "$REPO_DIR/$INSTALL_DIR")" >> "$GITHUB_OUTPUT"
 
       # No dependency cache in the job that holds the deploy secrets.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -299,7 +306,7 @@ jobs:
         if: steps.creds.outputs.ok
         with:
           name: dist
-          path: ${{ github.event.repository.name }}/${{ inputs.working-directory }}/dist
+          path: ${{ steps.paths.outputs.site }}/dist
 
       # worker-name was checked to be a slug in the build job, so it is safe inside the sed expression.
       - name: Worker name

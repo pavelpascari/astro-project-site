@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Fixed
+
+- The reusable `deploy.yml` workflow works for a site at the repository root (`working-directory: '.'`, the default).
+  It uploaded and downloaded the build as `<repo>/./dist`, which `actions/upload-artifact` rejects (`Relative pathing
+  '.' and '..' is not allowed`), so the build job failed after a successful build. The site folder is now
+  normalised the same way the install folder already was. Sites in a subfolder (`website/`, as `init` writes them)
+  were not affected.
+
 ## 0.1.0-beta.8 - 2026-11-23
 
 ### Changed
