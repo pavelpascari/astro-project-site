@@ -94,11 +94,12 @@ A release is a pull request; merging it releases, after the maintainer approves 
    Prepare release → Run workflow) with the version, for example `0.1.0-beta.9`. It runs
    `npm run release:prepare -- <version>`, which sets the package version, the workspace dependency ranges and every
    `deploy.yml@v…` pin, moves the `## Unreleased` notes under `## <version> - <date>` and refreshes the lockfile.
-   It commits that to `release/v<version>` (signed by GitHub), opens the "Release <version>" pull request and starts
-   CI on it. (Locally, the same: `npm run release:prepare -- <version>`, `--dry-run` to see what it would do, then
-   commit it signed on a branch and open the pull request yourself.)
-2. **Review and merge** the pull request once CI passes: the diff is the version bumps, the lockfile and the
-   changelog section, which becomes the release notes.
+   It commits that to `release/v<version>` (signed by GitHub) and opens the "Release <version>" pull request.
+   (Locally, the same: `npm run release:prepare -- <version>`, `--dry-run` to see what it would do, then commit it
+   signed on a branch and open the pull request yourself.)
+2. **Approve its CI, review and merge.** GitHub holds the CI run of a pull request a bot opened: press "Approve and
+   run" on the pull request, and merge once `test` and `site / build` pass (the main ruleset requires them). The
+   diff is the version bumps, the lockfile and the changelog section, which becomes the release notes.
 3. **Approve the publish.** The merge runs [`.github/workflows/release.yml`](.github/workflows/release.yml): it
    finds the commit that set the version, runs the tests and the build there and packs the package, then waits in
    the `release` environment. Approve it from the run's page (Review deployments). Only then does it publish the

@@ -5,9 +5,10 @@
 #      `deploy.yml@v…` pin, the CHANGELOG's `## Unreleased` notes moved under the version, the lockfile
 #   2. commits the result to `release/v<version>` through the GraphQL API (createCommitOnBranch), so GitHub signs
 #      it: main requires signed commits, and this workflow holds no key
-#   3. opens the "Release <version>" pull request and starts CI on its branch. A pull request opened with the
-#      workflow's token does not trigger workflows itself, so CI is dispatched (dispatches do run), and its `test`
-#      and `site / build` checks land on the PR's commit as the main ruleset requires
+#   3. opens the "Release <version>" pull request. GitHub holds the CI run of a pull request a bot opened until a
+#      maintainer approves it ("Approve and run" on the pull request), and only that run's `test` and `site / build`
+#      count for the main ruleset: a CI run dispatched on the branch reports on the same commit but is not tied to
+#      the pull request, so it would not unblock the merge
 #
 # Needs "Allow GitHub Actions to create and approve pull requests" (Settings → Actions → General). Runs no
 # untrusted input: the version is checked against semver before anything uses it.
@@ -35,7 +36,6 @@ jobs:
     permissions:
       contents: write # create the release branch and its commit
       pull-requests: write # open the release pull request
-      actions: write # dispatch CI on the release branch
     steps:
       - name: Check the version
         env:
@@ -115,7 +115,7 @@ jobs:
           EOF
           gh api graphql --input "$RUNNER_TEMP/commit.json" --jq '.data.createCommitOnBranch.commit | "Committed \(.oid): \(.url)"'
 
-      - name: Open the release pull request and start CI on it
+      - name: Open the release pull request
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
@@ -129,11 +129,12 @@ jobs:
           {
             echo "Releases astro-project-site **$VERSION**: the package version, the workspace ranges, every \`deploy.yml@v…\` pin and the lockfile, and the changelog section below (prepared by \`npm run release:prepare\`)."
             echo
+            echo "**Before merging:** approve this pull request's CI run (\"Approve and run\" below; GitHub holds the workflows of pull requests a bot opened). Its \`test\` and \`site / build\` are required."
+            echo
             echo "Merging releases it: [release.yml]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/.github/workflows/release.yml) builds and tests, then waits for approval in the \`release\` environment before it publishes to npm, tags \`v$VERSION\` and creates the GitHub release."
             echo
             echo "## Changelog"
             cat "$RUNNER_TEMP/notes.md"
           } > "$RUNNER_TEMP/body.md"
           gh pr create --base main --head "$branch" --title "Release $VERSION" --body-file "$RUNNER_TEMP/body.md"
-          gh workflow run ci.yml --ref "$branch"
-          echo "::notice title=Release pull request::opened for $VERSION; CI is running on $branch"
+          echo "::notice title=Release pull request::opened for $VERSION; approve its CI run on the pull request (Approve and run), then merge"
