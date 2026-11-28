@@ -1,29 +1,40 @@
-# Release: push a signed tag `v<version>` matching packages/astro-project-site/package.json.
+# Release: runs when a merge to main changes packages/astro-project-site/package.json, usually the release pull
+# request that "Prepare release" (release-prepare.yml) opens. Run it by hand on main to retry a release.
 #
 #   build (read-only token, no OIDC):
-#     1. checks the tag against the package version, runs the tests and the full build
-#     2. packs the package, writes its SHA-256 and extracts the version's CHANGELOG section
+#     1. reads the package version and finds the commit that set it; stops if the tag v<version> exists already
+#        (any other change to package.json lands here too, and ends at this step)
+#     2. at that commit: runs the tests and the full build, packs the package, writes its SHA-256 and extracts the
+#        version's CHANGELOG section
 #   publish (needs build; runs no project or dependency code: no checkout, no npm install):
-#     3. creates the GitHub release (pre-release for versions with a `-`), with the tarball, the checksum and the
-#        version's CHANGELOG section as notes
-#     4. stages the same tarball on npm through trusted publishing (OIDC: no token), `--tag beta` for pre-releases and
-#        `latest` otherwise. Staged is not published: a maintainer approves it with 2FA (`npm stage list`, then
-#        `npm stage approve <stage-id>`, or the package's page on npmjs.com), so this workflow alone cannot put a
-#        version on npm. npm adds provenance on its own once the repository is public.
-#        One-time setup on npmjs.com: astro-project-site → Settings → Trusted publishing → GitHub Actions,
-#        user `pavelpascari`, repository `astro-project-site`, workflow `release.yml` (keep this file name), and
-#        "Allow npm publish" and "Allow npm dist-tag" left unticked (staging is always allowed).
+#     3. waits for approval in the `release` environment: the human check before anything is published
+#     4. publishes the same tarball to npm through trusted publishing (OIDC: no token, provenance attached),
+#        `--tag beta` for pre-releases and `latest` otherwise
+#     5. tags that commit v<version> and creates the GitHub release (a pre-release for versions with a `-`), with the
+#        tarball, the checksum and the CHANGELOG section as notes
+#     6. starts CI on the tag, which deploys the site to production (a tag created with the workflow's token does
+#        not trigger workflows by itself)
+#
+# One-time setup:
+#   - GitHub: a `release` environment with you as required reviewer and deployments limited to main
+#     (Settings → Environments). Without it GitHub creates an unprotected one and nothing waits for approval.
+#   - GitHub: the "release tags" ruleset lets GitHub Actions create v* tags (bypass list), since this workflow tags.
+#   - npm: astro-project-site → Settings → Trusted publishing → GitHub Actions: user `pavelpascari`, repository
+#     `astro-project-site`, workflow `release.yml` (keep this file name), environment `release`, "Allow npm
+#     publish" ticked.
 # No dependency cache anywhere in this workflow (cache poisoning would reach the published tarball).
 name: Release
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: [packages/astro-project-site/package.json]
+  workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 jobs:
@@ -32,42 +43,78 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: read # check out the repository
+      contents: read # check out the repository, look up the tag
     outputs:
+      release: ${{ steps.version.outputs.release }}
       version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.version.outputs.sha }}
       dist_tag: ${{ steps.version.outputs.dist_tag }}
       prerelease: ${{ steps.version.outputs.prerelease }}
     steps:
+      - name: On main
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != refs/heads/main ]; then
+            echo "::error title=Not main::releases are made from main only (this run is on $REF)"; exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0 # the history of package.json, to find the commit that set the version
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Version, and whether it is released
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./packages/astro-project-site/package.json').version")
+          if ! [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
+            echo "::error title=Invalid version::package.json has '$version', not a semantic version"; exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" > /dev/null 2>&1; then
+            echo "::notice title=Nothing to release::v$version is tagged already"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # The commit where package.json got this version: the release commit, even on a later retry.
+          sha=""
+          for c in $(git log --format=%H -- packages/astro-project-site/package.json); do
+            [ "$(git show "$c:packages/astro-project-site/package.json" | node -p "JSON.parse(require('fs').readFileSync(0)).version")" = "$version" ] || break
+            sha=$c
+          done
+          [ -n "$sha" ] || { echo "::error title=No release commit::no commit sets version $version"; exit 1; }
+          echo "Releasing $version from $sha"
+          {
+            echo "release=true"; echo "version=$version"; echo "sha=$sha"
+            case "$version" in *-*) echo "dist_tag=beta"; echo "prerelease=true";;
+                               *)   echo "dist_tag=latest"; echo "prerelease=false";; esac
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check out the release commit
+        if: steps.version.outputs.release == 'true'
+        env:
+          SHA: ${{ steps.version.outputs.sha }}
+        run: git checkout --detach "$SHA"
+
+      - if: steps.version.outputs.release == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           package-manager-cache: false
 
-      - name: Tag matches the package version
-        id: version
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          version=$(node -p "require('./packages/astro-project-site/package.json').version")
-          if [ "$TAG" != "v$version" ]; then
-            echo "::error title=Version mismatch::tag $TAG but packages/astro-project-site/package.json says $version"
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          case "$version" in *-*) echo "dist_tag=beta" >> "$GITHUB_OUTPUT"; echo "prerelease=true" >> "$GITHUB_OUTPUT";;
-                             *)   echo "dist_tag=latest" >> "$GITHUB_OUTPUT"; echo "prerelease=false" >> "$GITHUB_OUTPUT";; esac
-
-      - run: npm ci
+      - if: steps.version.outputs.release == 'true'
+        run: npm ci
       - name: Tests
+        if: steps.version.outputs.release == 'true'
         run: npm test
       - name: Build everything
+        if: steps.version.outputs.release == 'true'
         run: npm run build
 
       - name: Pack
+        if: steps.version.outputs.release == 'true'
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -79,6 +126,7 @@ jobs:
           sha256sum "$file" > "$file.sha256"
 
       - name: Release notes from the CHANGELOG
+        if: steps.version.outputs.release == 'true'
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -92,7 +140,8 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - if: steps.version.outputs.release == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
           path: ${{ runner.temp }}/release/
@@ -102,16 +151,20 @@ jobs:
   publish:
     name: publish # = the job id, so check names stay "publish"
     needs: build
+    if: needs.build.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Optional, recommended: a `release` environment with required reviewers and a v* deployment-tag rule. If you
-    # enable it, also enter `release` as the environment on npm's trusted publisher, or publishing is refused.
-    # environment: release
+    # The human check: the job waits here until a required reviewer of the environment approves it. npm's trusted
+    # publisher is limited to this environment, so publishing from any other job or workflow is refused.
+    environment:
+      name: release
+      url: https://www.npmjs.com/package/astro-project-site/v/${{ needs.build.outputs.version }}
     permissions:
-      contents: write # create the GitHub release and upload its assets
-      id-token: write # npm trusted publishing (OIDC, staging only) and provenance
+      contents: write # create the tag, the GitHub release and upload its assets
+      id-token: write # npm trusted publishing (OIDC) and provenance
+      actions: write # start CI on the tag (the production site deploy)
     steps:
-      # `npm stage publish` needs npm 11.15.0+ (Node 24 ships it).
+      # Trusted publishing needs npm 11.5.1+ (Node 24 ships 11.x).
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -133,23 +186,7 @@ jobs:
           sha256sum --check "$file.sha256"
           echo "file=$PWD/$file" >> "$GITHUB_OUTPUT"
 
-      - name: GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-          FILE: ${{ steps.file.outputs.file }}
-          PRERELEASE: ${{ needs.build.outputs.prerelease }}
-        run: |
-          flags=()
-          [ "$PRERELEASE" = true ] && flags+=(--prerelease)
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release upload "$TAG" "$FILE" "$FILE.sha256" --clobber --repo "$GITHUB_REPOSITORY"
-          else
-            gh release create "$TAG" "$FILE" "$FILE.sha256" --repo "$GITHUB_REPOSITORY" \
-              --title "astro-project-site $TAG" --notes-file "$RUNNER_TEMP/release/notes.md" --verify-tag "${flags[@]}"
-          fi
-
-      - name: Stage on npm (trusted publishing)
+      - name: Publish to npm (trusted publishing)
         env:
           FILE: ${{ steps.file.outputs.file }}
           DIST_TAG: ${{ needs.build.outputs.dist_tag }}
@@ -160,22 +197,41 @@ jobs:
             echo "::notice title=Already on npm::astro-project-site@$VERSION is already published"
             exit 0
           fi
-          # No token: npm exchanges this job's OIDC identity (id-token: write) for a one-off credential that can
-          # stage, not publish. The version goes live when a maintainer approves it with 2FA.
-          # A version published moments before can be missing from `npm view` still; npm then refuses to stage it,
-          # which means it is already there, not that the release failed.
-          if ! out=$(npm stage publish "$FILE" --tag "$DIST_TAG" --access public 2>&1); then
+          # No token: npm exchanges this job's OIDC identity (id-token: write) for a one-off publish credential, and
+          # attaches provenance linking the tarball to this run.
+          # A version published moments before can be missing from `npm view` still; npm then refuses it as
+          # previously published, which means it is already there, not that the release failed.
+          if ! out=$(npm publish "$FILE" --tag "$DIST_TAG" --access public --provenance 2>&1); then
             echo "$out"
-            if grep -q 'Cannot stage previously published version' <<< "$out"; then
+            if grep -q 'cannot publish over the previously published versions' <<< "$out"; then
               echo "::notice title=Already on npm::astro-project-site@$VERSION is already published"
               exit 0
             fi
             exit 1
           fi
           echo "$out"
-          {
-            echo "### astro-project-site@$VERSION is staged on npm (tag \`$DIST_TAG\`)"
-            echo
-            echo "Not published yet. Approve it with 2FA: \`npm stage list\`, then \`npm stage approve <stage-id>\`."
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "::notice title=Staged on npm::astro-project-site@$VERSION is staged; approve it with npm stage approve (2FA) to publish it"
+          echo "### astro-project-site@$VERSION is on npm (tag \`$DIST_TAG\`)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Tag and GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          SHA: ${{ needs.build.outputs.sha }}
+          FILE: ${{ steps.file.outputs.file }}
+          PRERELEASE: ${{ needs.build.outputs.prerelease }}
+        run: |
+          tag="v$VERSION"
+          flags=()
+          [ "$PRERELEASE" = true ] && flags+=(--prerelease)
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$tag" "$FILE" "$FILE.sha256" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "$FILE" "$FILE.sha256" --repo "$GITHUB_REPOSITORY" --target "$SHA" \
+              --title "astro-project-site $tag" --notes-file "$RUNNER_TEMP/release/notes.md" "${flags[@]}"
+          fi
+
+      - name: Deploy the site to production
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "v$VERSION" -f production=true
