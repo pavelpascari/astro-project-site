@@ -1,0 +1,69 @@
+---
+// "Built with it": sites made with astro-project-site, each with the one thing it shows. To add a site, add an
+// entry and a 1440×900 screenshot of its first screen to src/assets/examples/.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { STARTER_URL } from '../../lib/starter';
+import starter from '../../assets/examples/starter.jpg';
+import self from '../../assets/examples/this-site.jpg';
+import pixelStudio from '../../assets/examples/pixel-studio.jpg';
+
+interface Example {
+  label: string;
+  title: string;
+  shows: string;
+  href: string;
+  linkText: string;
+  image: ImageMetadata;
+  alt: string;
+}
+
+const examples: Example[] = [
+  {
+    label: 'Starting point',
+    title: 'The default starter',
+    shows: 'The unmodified starter that `init` creates, ready for your name, docs and theme: a landing page from config, docs, a gallery and a mounted docs folder.',
+    href: STARTER_URL,
+    linkText: 'Open the starter',
+    image: starter,
+    alt: 'The starter’s landing page: a centred title, “My Project”, a tagline and two buttons.',
+  },
+  {
+    label: 'Customised',
+    title: 'This website',
+    shows: 'The same integration with its own landing page, brand stylesheet, blog and live demos. The docs are still Starlight, themed by the same tokens.',
+    href: '/docs/',
+    linkText: 'Browse its docs',
+    image: self,
+    alt: 'This site’s landing page: a large headline, two buttons and an editable config next to the site it builds.',
+  },
+  {
+    label: 'A real project',
+    title: 'Pixel Studio',
+    shows: 'A pixel-art character engine with a different identity: its own homepage with characters that play on the page, plus docs, blog and changelog.',
+    href: 'https://pixel-studio.sh',
+    linkText: 'Visit pixel-studio.sh',
+    image: pixelStudio,
+    alt: 'Pixel Studio’s homepage: “Characters that live on your page”, with a pixel goose standing on a card.',
+  },
+];
+const md = (s: string) => s.replace(/`([^`]+)`/g, '<code>$1</code>');
+---
+
+<ul class="ex" role="list">
+  {
+    examples.map((e) => (
+      <li class="ex-item">
+        <p class="ex-label">{e.label}</p>
+        <h3>{e.title}</h3>
+        <Image class="ex-shot" src={e.image} alt={e.alt} widths={[480, 720, 960]} sizes="(min-width: 64rem) 31vw, (min-width: 44rem) 50vw, 100vw" />
+        <p class="ex-body" set:html={md(e.shows)} />
+        <p class="ex-link">
+          <a href={e.href}>
+            {e.linkText} <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      </li>
+    ))
+  }
+</ul>
