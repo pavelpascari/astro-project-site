@@ -88,24 +88,30 @@ is, so write it to be read on its own.
 
 ## Releases
 
-Releases are cut by hand by the maintainer:
+A release is a pull request; merging it releases, after the maintainer approves the publish:
 
-1. `npm run release:prepare -- <version>` (for example `0.1.0-beta.1`). It sets the package version, the
-   workspace dependency ranges and every `deploy.yml@v…` pin, moves the `## Unreleased` notes under
-   `## <version> - <date>`, and refreshes the lockfile. It commits nothing. `--dry-run` shows what it would do.
-2. Review `git diff`, then commit it signed: `git commit -S -m "Release <version>"`.
-3. Tag it signed: `git tag -s v<version> -m "v<version>"`.
-4. Push the commit and the tag: `git push origin main v<version>`.
+1. **Prepare.** Run the [Prepare release](.github/workflows/release-prepare.yml) workflow on `main` (Actions →
+   Prepare release → Run workflow) with the version, for example `0.1.0-beta.9`. It runs
+   `npm run release:prepare -- <version>`, which sets the package version, the workspace dependency ranges and every
+   `deploy.yml@v…` pin, moves the `## Unreleased` notes under `## <version> - <date>` and refreshes the lockfile.
+   It commits that to `release/v<version>` (signed by GitHub), opens the "Release <version>" pull request and starts
+   CI on it. (Locally, the same: `npm run release:prepare -- <version>`, `--dry-run` to see what it would do, then
+   commit it signed on a branch and open the pull request yourself.)
+2. **Review and merge** the pull request once CI passes: the diff is the version bumps, the lockfile and the
+   changelog section, which becomes the release notes.
+3. **Approve the publish.** The merge runs [`.github/workflows/release.yml`](.github/workflows/release.yml): it
+   finds the commit that set the version, runs the tests and the build there and packs the package, then waits in
+   the `release` environment. Approve it from the run's page (Review deployments). Only then does it publish the
+   tarball to npm with [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC, no stored token,
+   with provenance), `--tag beta` for pre-releases and `latest` otherwise, tag the commit `v<version>`, create the
+   GitHub release (a pre-release for versions with a `-`) with the tarball, its SHA-256 and the changelog section,
+   and start the production deploy of the site.
 
-The tag runs [`.github/workflows/release.yml`](.github/workflows/release.yml): it checks the tag against the package
-version, runs the tests and the build, packs the package, creates the GitHub release (a pre-release for versions
-with a `-`) with the tarball, its SHA-256 and the changelog section, and stages the same tarball on npm with
-[trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC, no stored token): `--tag beta` for
-pre-releases, `latest` otherwise.
+To retry a release that failed after the merge, run the Release workflow on `main` by hand: it picks up the
+version that is not tagged yet, and skips what is already done (npm, the GitHub release).
 
-5. Approve the staged version, which needs your npm 2FA: `npm stage list`, then `npm stage approve <stage-id>`
-   (npm 11.15.0+), or from the package's page on npmjs.com. Only then is it on npm. The workflow cannot publish on
-   its own: its trusted publisher is allowed to stage, nothing else.
+npm accepts this workflow's publish only from the `release` environment (its trusted publisher is configured that
+way), so nothing reaches npm without an approval there.
 
 ## Licence of contributions
 

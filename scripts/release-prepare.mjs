@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Prepares a release by hand, without committing anything:
+// Prepares a release, without committing anything. Usually run by the "Prepare release" workflow
+// (.github/workflows/release-prepare.yml), which commits the result and opens the release pull request; it also
+// works locally:
 //
 //   npm run release:prepare -- 0.1.0-beta.1 [--date 2026-11-21] [--dry-run]
 //
@@ -11,8 +13,8 @@
 //    that version); fails if there is nothing to release
 // 5. refreshes package-lock.json
 //
-// Then: review `git diff`, commit (signed), `git tag -s v<version>`, push the commit and the tag. The tag runs
-// .github/workflows/release.yml, which tests, packs, creates the GitHub release and publishes to npm.
+// Then the changes go to main through a pull request. Merging it runs .github/workflows/release.yml, which tests and
+// packs, waits for approval in the `release` environment, publishes to npm, and tags and creates the GitHub release.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -136,11 +138,10 @@ function main(/** @type {string[]} */ argv) {
   const npm = process.env.npm_execpath ? [process.execPath, process.env.npm_execpath] : ['npm'];
   execFileSync(npm[0], [...npm.slice(1), 'install', '--package-lock-only', '--no-audit', '--no-fund'], { cwd: root, stdio: 'inherit' });
   console.log(`
-Next:
+Next (or let the "Prepare release" workflow do all of this):
   git diff                                   # review
-  git commit -S -am "Release ${version}"
-  git tag -s v${version} -m "astro-project-site ${version}"
-  git push && git push origin v${version}    # the tag runs .github/workflows/release.yml`);
+  git switch -c release/v${version} && git commit -S -am "Release ${version}"
+  git push -u origin release/v${version}     # open a pull request; merging it releases (.github/workflows/release.yml)`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

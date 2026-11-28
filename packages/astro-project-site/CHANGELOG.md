@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed
+
+- Releases are automated. A "Prepare release" workflow opens the release pull request (version bumps, pins,
+  lockfile, changelog), and merging it runs the release: tests and build, then, after the maintainer approves it in
+  the `release` environment, the npm publish with provenance, the `v<version>` tag and the GitHub release. Nothing
+  changes for projects using the package: versions, tags and the `deploy.yml@v…` pins work as before.
+
 ### Fixed
 
 - The reusable `deploy.yml` workflow works for a site at the repository root (`working-directory: '.'`, the default).
