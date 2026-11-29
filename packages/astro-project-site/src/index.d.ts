@@ -110,7 +110,10 @@ export type LandingSectionType = LandingSection['type'];
 
 /** Fields every `landing.sections` entry takes. */
 export interface SectionBase {
-  /** Anchor id of the section. Default: its type (`steps`: `how-it-works`, `posts`: `latest-posts`); repeats get `-2`, `-3`. */
+  /**
+   * Anchor id of the section, unique among the sections and not `hero`. Default: its type (`steps`: `how-it-works`,
+   * `posts`: `latest-posts`); repeats get `-2`, `-3`, skipping ids given explicitly.
+   */
   id?: string;
   /** Heading. */
   title?: string;
@@ -171,7 +174,7 @@ export interface LogosSection extends SectionBase {
   /** Default `row`. */
   variant?: 'row' | 'grid';
   items: LogoItem[];
-  /** A line under the logos ending in a link, e.g. "And many more. See who uses it". */
+  /** A line under the logos ending in a link, e.g. "And many more. See who uses it". `text` is inline Markdown. */
   link?: { text?: string; label: string; href: string };
 }
 
@@ -259,7 +262,7 @@ export interface ShowcaseItem {
   alt?: string;
   /** A small tag on the card. */
   label?: string;
-  /** Text of the card's link. */
+  /** Text of the card's link. Default: the `visit` label with the link's host ("Visit pixel-studio.sh"). */
   linkLabel?: string;
 }
 

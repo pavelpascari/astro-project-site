@@ -195,7 +195,7 @@ takes the props of `Logos`, and so on). Every type, rendered: [Landing sections]
 <!-- gen:interface name=SectionBase -->
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `id` | `string` |  | Anchor id of the section. Default: its type (`steps`: `how-it-works`, `posts`: `latest-posts`); repeats get `-2`, `-3`. |
+| `id` | `string` |  | Anchor id of the section, unique among the sections and not `hero`. Default: its type (`steps`: `how-it-works`, `posts`: `latest-posts`); repeats get `-2`, `-3`, skipping ids given explicitly. |
 | `title` | `string` |  | Heading. |
 | `intro` | `string` |  | Paragraph under the heading. |
 | `tone` | `'plain' \| 'surface'` |  | Background: `plain` or `surface` (a tinted band). `gallery` defaults to `surface`; `cta` is a panel and ignores it. |
@@ -273,7 +273,7 @@ The items of `logos`, `stats`, `testimonials`, `bento`, `faq` and `showcase` (`f
 | `image` | `string` |  | Screenshot: a path under public/ or a URL. |
 | `alt` | `string` |  |  |
 | `label` | `string` |  | A small tag on the card. |
-| `linkLabel` | `string` |  | Text of the card's link. |
+| `linkLabel` | `string` |  | Text of the card's link. Default: the `visit` label with the link's host ("Visit pixel-studio.sh"). |
 <!-- /gen -->
 
 ## BannerOptions

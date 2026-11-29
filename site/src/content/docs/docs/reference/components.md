@@ -291,7 +291,7 @@ Sites or projects built with it: cards with a screenshot, a small label, the tit
 | `intro` | `string` |  |  |
 | `tone` | `'plain' \| 'surface'` |  | Section background. |
 | `variant` | `'cards'` |  |  |
-| `items` (required) | `(Omit<ShowcaseItem, 'image'> & { image?: string \| ImageMetadata })[]` |  | As in config; from code, `image` may also be an imported image. `linkLabel` defaults to "Visit &lt;host>". |
+| `items` (required) | `(Omit<ShowcaseItem, 'image'> & { image?: string \| ImageMetadata })[]` |  | As in config; from code, `image` may also be an imported image. `linkLabel` defaults to the `visit` label ("Visit &lt;host>"). |
 
 ### Docs
 #### ChildCards

@@ -29,8 +29,10 @@ Each entry in `landing.sections` is one section of the landing page, rendered in
 rendered by this page at build time, above the entry that produces it. The samples are for an imaginary library,
 Tiny Parser.
 
-Text fields (`intro`, `detail`, `quote`, `body`, `answer`) take inline Markdown: code, links, `**strong**` and
-`*em*`. Every type takes `id`, `title`, `intro` and `tone`; the rest are the props of its component. Fields:
+These fields take inline Markdown (code, links, `**strong**` and `*em*`; HTML is shown as text): stats `detail`,
+testimonials `quote`, bento and showcase `body`, faq `answer`, logos `link.text`, and the `text` of the banner and
+of the hero announcement. Everything else, `intro` and the features, steps and cta `body` included, is plain text.
+Every type takes `id`, `title`, `intro` and `tone`; the rest are the props of its component. Fields:
 [LandingSection](/docs/reference/options/#landingsection) and
 [Components](/docs/reference/components/#landing-page-sections).
 
