@@ -54,7 +54,14 @@ export interface LandingContent {
     secondary?: LinkAction;
     /** A live example under the hero copy (rendered with `<Live>`). */
     demo?: HeroDemo;
+    /** A small pill above the title, e.g. "New: v2 is out", optionally a link. */
+    announcement?: HeroAnnouncement;
   };
+  /**
+   * The sections under the hero, in order: only the listed ones render. Use this or the section keys below
+   * (`features`, `docs`, `gallery`, `steps`, `cta`), not both.
+   */
+  sections?: LandingSection[];
   /** Feature cards. Default heading: the `featuresTitle` label ("Why it exists"). */
   features?: SectionContent<Feature>;
   /**
@@ -68,6 +75,211 @@ export interface LandingContent {
   gallery?: { title?: string; intro?: string; limit?: number };
   cta?: { title: string; body?: string; primary?: LinkAction; secondary?: LinkAction };
 }
+
+/** `landing.hero.announcement`: a small pill above the hero title. */
+export interface HeroAnnouncement {
+  /** A short tag before the text, e.g. `New`. */
+  label?: string;
+  /** Inline Markdown (code, links, `**strong**`, `*em*`). */
+  text: string;
+  /** Makes the pill a link. */
+  href?: string;
+}
+
+/** The `banner` option: a one-line notice above the header on every page, docs included. */
+export interface BannerOptions {
+  /** Inline Markdown (code, links, `**strong**`, `*em*`). */
+  text: string;
+  /** A link after the text. */
+  href?: string;
+  /** Text of that link. */
+  linkLabel?: string;
+  /** `subtle` (default): a quiet bar; `brand`: the accent colour. */
+  variant?: 'subtle' | 'brand';
+  /** Key under which a dismissal is remembered. Default: derived from `text`, so a new text shows again. */
+  id?: string;
+  /** Show a close button. Default `true`. */
+  dismissible?: boolean;
+}
+
+/** Every `landing.sections` entry's `type`. */
+export type LandingSectionType = LandingSection['type'];
+
+/** Fields every `landing.sections` entry takes. */
+export interface SectionBase {
+  /** Anchor id of the section. Default: its type (`steps`: `how-it-works`); repeats get `-2`, `-3`. */
+  id?: string;
+  /** Heading. */
+  title?: string;
+  /** Paragraph under the heading. */
+  intro?: string;
+  /** Background: `plain` or `surface` (a tinted band). */
+  tone?: 'plain' | 'surface';
+}
+
+export interface FeaturesSection extends SectionBase {
+  type: 'features';
+  items: Feature[];
+}
+
+export interface StepsSection extends SectionBase {
+  type: 'steps';
+  items: Step[];
+}
+
+/** Cards for the top-level docs sections. */
+export interface DocsSection extends SectionBase {
+  type: 'docs';
+}
+
+/** The first few gallery items. Needs the gallery (`gallery` not `false`). */
+export interface GallerySection extends SectionBase {
+  type: 'gallery';
+  /** How many items. Default 3. */
+  limit?: number;
+}
+
+/** The latest posts. Needs `blog`; `title` and `limit` default to `blog.landing`'s. */
+export interface PostsSection extends SectionBase {
+  type: 'posts';
+  limit?: number;
+}
+
+export interface CtaSection extends SectionBase {
+  type: 'cta';
+  title: string;
+  body?: string;
+  primary?: LinkAction;
+  secondary?: LinkAction;
+}
+
+export interface LogoItem {
+  name: string;
+  /** Image path under public/ or a URL. */
+  src: string;
+  href?: string;
+  width?: number;
+  height?: number;
+}
+
+/** "Used by" or sponsor logos. */
+export interface LogosSection extends SectionBase {
+  type: 'logos';
+  /** Default `row`. */
+  variant?: 'row' | 'grid';
+  items: LogoItem[];
+  /** A line under the logos ending in a link, e.g. "And many more. See who uses it". */
+  link?: { text?: string; label: string; href: string };
+}
+
+export interface StatItem {
+  value: string;
+  label: string;
+  /** Inline Markdown. */
+  detail?: string;
+}
+
+/** Numbers that matter. */
+export interface StatsSection extends SectionBase {
+  type: 'stats';
+  /** Default `row`. */
+  variant?: 'row' | 'cards' | 'split';
+  items: StatItem[];
+}
+
+export interface TestimonialItem {
+  /** Inline Markdown. */
+  quote: string;
+  name: string;
+  role?: string;
+  /** Picture: a path under public/ or a URL. */
+  avatar?: string;
+  /** Makes the name a link. */
+  href?: string;
+}
+
+/** Quotes. `single` takes exactly one item. */
+export interface TestimonialsSection extends SectionBase {
+  type: 'testimonials';
+  /** Default `grid`. */
+  variant?: 'single' | 'grid';
+  items: TestimonialItem[];
+}
+
+/** What a bento tile shows besides its text. */
+export type BentoMedia =
+  | { kind: 'image'; src: string; alt: string }
+  | { kind: 'code'; code: string; lang?: string }
+  | { kind: 'stat'; value: string; label: string };
+
+export interface BentoItem {
+  title: string;
+  /** Inline Markdown. */
+  body: string;
+  /** A small line above the title. */
+  eyebrow?: string;
+  href?: string;
+  media?: BentoMedia;
+}
+
+/** Mixed feature tiles. `three-column` takes exactly 4 items, `two-row` exactly 5. */
+export interface BentoSection extends SectionBase {
+  type: 'bento';
+  /** Default `three-column`. */
+  variant?: 'three-column' | 'two-row';
+  items: BentoItem[];
+}
+
+export interface FaqItem {
+  question: string;
+  /** Inline Markdown. */
+  answer: string;
+  /** A "read more" link under the answer. */
+  link?: LinkAction;
+}
+
+/** Questions and answers. */
+export interface FaqSection extends SectionBase {
+  type: 'faq';
+  /** `accordion` (default): each answer opens on its own; `columns`: two columns, all open. */
+  variant?: 'accordion' | 'columns';
+  items: FaqItem[];
+}
+
+export interface ShowcaseItem {
+  title: string;
+  body: string;
+  href: string;
+  /** Screenshot: a path under public/ or a URL. */
+  image?: string;
+  alt?: string;
+  /** A small tag on the card. */
+  label?: string;
+  /** Text of the card's link. */
+  linkLabel?: string;
+}
+
+/** Sites or projects built with it. */
+export interface ShowcaseSection extends SectionBase {
+  type: 'showcase';
+  variant?: 'cards';
+  items: ShowcaseItem[];
+}
+
+/** One `landing.sections` entry. */
+export type LandingSection =
+  | FeaturesSection
+  | StepsSection
+  | DocsSection
+  | GallerySection
+  | PostsSection
+  | CtaSection
+  | LogosSection
+  | StatsSection
+  | TestimonialsSection
+  | BentoSection
+  | FaqSection
+  | ShowcaseSection;
 
 /** Where `externalDocs[].git` downloads from. */
 export interface GitSource {
@@ -295,6 +507,8 @@ export interface ProjectSiteOptions {
   theme?: { accent?: string; accentDark?: string };
   /** Content of the built-in landing page at `/`, or `false` for none (or add your own src/pages/index.astro). */
   landing?: false | LandingContent;
+  /** A one-line notice above the header on every page, docs included, that visitors can dismiss. Default: none. */
+  banner?: BannerOptions;
   /**
    * The built-in gallery page, or `false` for none. `route` is its URL path (default `gallery`: /gallery/); `title`
    * and `description` default to the `gallery` and `galleryDescription` labels.
@@ -363,7 +577,7 @@ export interface MarkdownOptions {
 }
 
 /** The options after validation and defaults (what projectSite() works with internally). */
-export interface ResolvedOptions extends Omit<ProjectSiteOptions, 'landing' | 'externalDocs' | 'mirrors' | 'blog'> {
+export interface ResolvedOptions extends Omit<ProjectSiteOptions, 'landing' | 'externalDocs' | 'mirrors' | 'blog' | 'banner'> {
   repoBranch: string;
   nav: LinkAction[];
   externalDocs: ExternalDocs[];
@@ -372,6 +586,7 @@ export interface ResolvedOptions extends Omit<ProjectSiteOptions, 'landing' | 'e
   favicon: string;
   theme: { accent?: string; accentDark?: string };
   landing: false | ResolvedLanding;
+  banner?: BannerOptions & { variant: 'subtle' | 'brand'; dismissible: boolean };
   gallery: false | { route: string; title: string; description: string };
   blog: false | ResolvedBlog;
   header: { search: 'compact' | 'full' };
@@ -402,6 +617,8 @@ export interface ResolvedLanding extends Omit<LandingContent, 'features' | 'step
   docs?: false | { title: string; intro?: string };
   features?: { title?: string; intro?: string; items: Feature[] };
   steps?: { title?: string; intro?: string; items: Step[] };
+  /** With defaults: `features`, `steps` and `docs` have their label titles, `posts` its `title` and `limit`. */
+  sections?: LandingSection[];
 }
 
 /** What components get from `virtual:astro-project-site/config` (or `astro-project-site/config`). */

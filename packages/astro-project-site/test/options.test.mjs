@@ -153,3 +153,114 @@ test('labels: the site language picks the defaults; unknown names are refused', 
   assert.ok(problems({ ...base, labels: { copyy: 'x' } }).some((p) => /unknown option "copyy"/.test(p)));
   assert.ok(problems({ ...base, labels: { pageCount: { one: 'x' } } }).length > 0, 'plural forms need `other`');
 });
+
+// ── landing.sections, hero.announcement, banner ──
+
+/** One entry of every section type, in a deliberately mixed order. */
+const everySection = [
+  { type: 'stats', variant: 'cards', items: [{ value: '3 kB', label: 'gzipped', detail: 'no *deps*' }] },
+  { type: 'features', items: [{ title: 'A', body: 'b' }] },
+  { type: 'logos', variant: 'grid', items: [{ name: 'Acme', src: '/acme.svg', width: 120 }], link: { text: 'And more.', label: 'See all', href: '/users/' } },
+  { type: 'steps', items: [{ title: 'Install', body: 'Run it.', code: 'npm i x', lang: 'sh' }] },
+  { type: 'docs', intro: 'Start here.' },
+  { type: 'testimonials', variant: 'single', items: [{ quote: 'It *works*.', name: 'Ada', role: 'Maintainer' }] },
+  { type: 'gallery', limit: 6 },
+  {
+    type: 'bento',
+    items: [
+      { title: 'One', body: 'b', media: { kind: 'image', src: '/a.png', alt: 'A' } },
+      { title: 'Two', body: 'b', media: { kind: 'code', code: 'x()', lang: 'js' } },
+      { title: 'Three', body: 'b', media: { kind: 'stat', value: '10x', label: 'faster' } },
+      { title: 'Four', body: 'b', eyebrow: 'New', href: '/four/' },
+    ],
+  },
+  { type: 'posts', limit: 2 },
+  { type: 'faq', variant: 'columns', items: [{ question: 'Why?', answer: 'Because `x`.', link: { label: 'More', href: '/why/' } }] },
+  { type: 'showcase', items: [{ title: 'Site', body: 'Built with it.', href: 'https://example.com', image: '/s.png', alt: 'Site' }] },
+  { type: 'cta', title: 'Try it', tone: 'surface', primary: { label: 'Start', href: '/docs/' } },
+];
+
+const withSections = (/** @type {unknown[]} */ sections, extra = {}) => ({ ...base, landing: { sections }, ...extra });
+
+test('landing.sections: every type parses and keeps its order', () => {
+  const o = /** @type {any} */ (parseOptions(withSections(everySection, { blog: true })));
+  assert.deepEqual(
+    o.landing.sections.map((/** @type {any} */ s) => s.type),
+    everySection.map((s) => s.type),
+  );
+  const by = (/** @type {string} */ type) => o.landing.sections.find((/** @type {any} */ s) => s.type === type);
+  assert.equal(by('features').title, 'Why it exists');
+  assert.equal(by('steps').title, 'How it works');
+  assert.equal(by('docs').title, 'Documentation');
+  // posts: its own limit wins, the title comes from blog.landing.
+  assert.equal(by('posts').title, 'Latest posts');
+  assert.equal(by('posts').limit, 2);
+  // Variant defaults.
+  assert.equal(by('bento').variant, 'three-column');
+  assert.equal(by('logos').variant, 'grid');
+  const faq = /** @type {any} */ (parseOptions(withSections([{ type: 'faq', items: [{ question: 'q', answer: 'a' }] }])));
+  assert.equal(faq.landing.sections[0].variant, 'accordion');
+  // The sections form gets no docs default: only listed sections render.
+  assert.deepEqual(Object.keys(o.landing), ['sections']);
+});
+
+test('landing.sections: posts takes blog.landing values as its defaults', () => {
+  const o = /** @type {any} */ (parseOptions(withSections([{ type: 'posts' }], { blog: { landing: { title: 'News', limit: 5 } } })));
+  assert.deepEqual(o.landing.sections[0], { type: 'posts', title: 'News', limit: 5 });
+  const off = /** @type {any} */ (parseOptions(withSections([{ type: 'posts', title: 'Notes' }], { blog: { landing: false } })));
+  assert.deepEqual(off.landing.sections[0], { type: 'posts', title: 'Notes', limit: 3 });
+});
+
+test('landing.sections: unknown type and unknown field name the path', () => {
+  assert.match(problems(withSections([{ type: 'pricing' }])).join('\n'), /^landing\.sections\[0\]/);
+  assert.match(
+    problems(withSections([{ type: 'stats', items: [{ value: '1', label: 'x' }], varient: 'row' }])).join('\n'),
+    /landing\.sections\[0\]: unknown option "varient"/,
+  );
+  assert.match(problems(withSections([{ type: 'stats', items: [] }])).join('\n'), /^landing\.sections\[0\]\.items: /);
+  assert.match(
+    problems(withSections([{ type: 'bento', items: [{ title: 't', body: 'b', media: { kind: 'video', src: 'x' } }] }])).join('\n'),
+    /^landing\.sections\[0\]\.items\[0\]\.media/,
+  );
+});
+
+test('landing.sections cannot be mixed with the section keys', () => {
+  assert.match(
+    problems({ ...base, landing: { sections: [], features: [{ title: 'A', body: 'b' }] } }).join('\n'),
+    /landing: use either "sections" or features\/docs\/gallery\/steps\/cta, not both/,
+  );
+  assert.match(problems({ ...base, landing: { sections: [], docs: false } }).join('\n'), /not both/);
+  const o = /** @type {any} */ (parseOptions({ ...base, landing: { hero: { title: 'Hi' }, sections: [{ type: 'docs' }] } }));
+  assert.deepEqual(o.landing.hero, { title: 'Hi' });
+});
+
+test('landing.sections: gallery and posts need their features on', () => {
+  assert.match(problems(withSections([{ type: 'gallery' }], { gallery: false })).join('\n'), /landing\.sections\[0\]: .*gallery is false/);
+  assert.match(problems(withSections([{ type: 'faq', items: [{ question: 'q', answer: 'a' }] }, { type: 'posts' }])).join('\n'), /landing\.sections\[1\]: .*blog/);
+  assert.deepEqual(problems(withSections([{ type: 'gallery' }, { type: 'posts' }], { blog: true })), []);
+});
+
+test('variant item counts', () => {
+  const quote = { quote: 'q', name: 'n' };
+  assert.match(problems(withSections([{ type: 'testimonials', variant: 'single', items: [quote, quote] }])).join('\n'), /^landing\.sections\[0\]: .*takes one item/);
+  assert.deepEqual(problems(withSections([{ type: 'testimonials', items: [quote, quote] }])), []);
+  const tile = { title: 't', body: 'b' };
+  const bento = (/** @type {string | undefined} */ variant, /** @type {number} */ n) =>
+    problems(withSections([{ type: 'bento', ...(variant ? { variant } : {}), items: Array(n).fill(tile) }]));
+  assert.deepEqual(bento(undefined, 4), []);
+  assert.deepEqual(bento('three-column', 4), []);
+  assert.match(bento('three-column', 3).join('\n'), /^landing\.sections\[0\]: .*4 items/);
+  assert.match(bento(undefined, 5).join('\n'), /4 items/);
+  assert.deepEqual(bento('two-row', 5), []);
+  assert.match(bento('two-row', 4).join('\n'), /^landing\.sections\[0\]: .*5 items/);
+});
+
+test('banner and hero.announcement', () => {
+  assert.deepEqual(parseOptions({ ...base, banner: { text: 'v1 is out' } }).banner, { text: 'v1 is out', variant: 'subtle', dismissible: true });
+  assert.equal('banner' in parseOptions(base), false);
+  assert.match(problems({ ...base, banner: { text: 'x', variant: 'loud' } }).join('\n'), /^banner\.variant/);
+  assert.match(problems({ ...base, banner: { text: 'x', dismissable: false } }).join('\n'), /^banner: unknown option "dismissable"/);
+  const o = /** @type {any} */ (parseOptions({ ...base, landing: { hero: { announcement: { text: 'New' } } } }));
+  assert.deepEqual(o.landing.hero.announcement, { text: 'New' });
+  assert.match(problems({ ...base, landing: { hero: { announcement: { label: 'New' } } } }).join('\n'), /^landing\.hero\.announcement\.text: /);
+});

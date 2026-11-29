@@ -37,6 +37,7 @@ Types and descriptions come from `src/index.d.ts`, defaults and required fields 
 | `theme.accent` | `string` |  |  |
 | `theme.accentDark` | `string` |  |  |
 | `landing` | `false \| LandingContent` | `{}` | Content of the built-in landing page at `/`, or `false` for none (or add your own src/pages/index.astro). |
+| `banner` | `BannerOptions` |  | A one-line notice above the header on every page, docs included, that visitors can dismiss. Default: none. |
 | `gallery` | `false \| { route?: string; title?: string; description?: string }` | `{}` | The built-in gallery page, or `false` for none. `route` is its URL path (default `gallery`: /gallery/); `title` and `description` default to the `gallery` and `galleryDescription` labels. |
 | `blog` | `boolean \| BlogOptions` | `false` | Posts from src/content/blog/ at /blog/ (list, posts, tags, RSS), or `true` for the defaults. Off unless set. |
 | `header` | `object` | `{"search":"compact"}` | The header bar. `search`: how the search shows on the landing page, gallery, blog and your BaseLayout pages: `compact` (default), a small button (magnifier, with the ⌘K / Ctrl K hint on wide screens) that opens the same search dialog, so the nav has the room; `full`, the wide search field the docs pages have. Docs pages always show the full field. On phones the search is a button either way. |
@@ -100,6 +101,8 @@ See [Landing page](/docs/guides/landing-page/).
 | `hero.primary` | `LinkAction` |  |  |
 | `hero.secondary` | `LinkAction` |  |  |
 | `hero.demo` | `HeroDemo` |  | A live example under the hero copy (rendered with `<Live>`). |
+| `hero.announcement` | `HeroAnnouncement` |  | A small pill above the title, e.g. "New: v2 is out", optionally a link. |
+| `sections` | `LandingSection[]` |  | The sections under the hero, in order: only the listed ones render. Use this or the section keys below (`features`, `docs`, `gallery`, `steps`, `cta`), not both. |
 | `features` | `SectionContent<Feature>` |  | Feature cards. Default heading: the `featuresTitle` label ("Why it exists"). |
 | `docs` | `false \| { title?: string; intro?: string }` |  | Cards for the top-level docs sections, shown when there are no `features` and the docs have at least two sections. Default heading: the `documentation` label. `false` hides them. |
 | `steps` | `SectionContent<Step>` |  | Numbered steps. Default heading: the `stepsTitle` label ("How it works"). |
@@ -169,6 +172,33 @@ Used by `nav`, `hero.primary`/`secondary` and `cta.primary`/`secondary`.
 | `modules` | `string[]` |  |  |
 | `base` | `string` |  |  |
 | `height` | `number \| string` |  |  |
+<!-- /gen -->
+
+### HeroAnnouncement
+
+`landing.hero.announcement`: a small pill above the hero title.
+
+<!-- gen:interface name=HeroAnnouncement -->
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `label` | `string` |  | A short tag before the text, e.g. `New`. |
+| `text` | `string` | yes | Inline Markdown (code, links, `**strong**`, `*em*`). |
+| `href` | `string` |  | Makes the pill a link. |
+<!-- /gen -->
+
+## BannerOptions
+
+The `banner` option: a one-line notice above the header on every page, docs included.
+
+<!-- gen:interface name=BannerOptions -->
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `text` | `string` | yes | Inline Markdown (code, links, `**strong**`, `*em*`). |
+| `href` | `string` |  | A link after the text. |
+| `linkLabel` | `string` |  | Text of that link. |
+| `variant` | `'subtle' \| 'brand'` |  | `subtle` (default): a quiet bar; `brand`: the accent colour. |
+| `id` | `string` |  | Key under which a dismissal is remembered. Default: derived from `text`, so a new text shows again. |
+| `dismissible` | `boolean` |  | Show a close button. Default `true`. |
 <!-- /gen -->
 
 ## ComponentOverrides

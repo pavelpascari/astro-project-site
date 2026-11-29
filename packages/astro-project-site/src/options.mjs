@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'astro/zod';
-import { blogOptionSchema, resolveBlog, routeSchema } from './blog/options.mjs';
+import { BLOG_DEFAULTS, blogOptionSchema, resolveBlog, routeSchema } from './blog/options.mjs';
 import { EN, format, resolveLabels, siteLocale } from './labels.mjs';
 
 const link = z.strictObject({ label: z.string().min(1), href: z.string().min(1) });
@@ -46,6 +46,111 @@ const demo = z.strictObject({
   height: z.union([z.number(), z.string()]).optional(),
 });
 
+const feature = z.strictObject({ title: z.string(), body: z.string(), href: z.string().optional() });
+const step = z.strictObject({ title: z.string(), body: z.string(), code: z.string().optional(), lang: z.string().optional() });
+
+// ── landing.sections: an ordered list of sections, discriminated by `type` ──
+// Fields marked "inline md" are stored as written and rendered with lib/inline-md.mjs.
+
+const nonEmpty = z.string().min(1);
+
+/** Fields every section takes. */
+const common = {
+  id: z.string().min(1).optional(),
+  title: z.string().optional(),
+  intro: z.string().optional(),
+  tone: z.enum(['plain', 'surface']).optional(),
+};
+const sectionOf = (/** @type {string} */ type, /** @type {Record<string, import('astro/zod').ZodType>} */ fields = {}) =>
+  z.strictObject({ type: z.literal(type), ...common, ...fields });
+
+const landingSection = z.discriminatedUnion(
+  'type',
+  [
+    sectionOf('features', { items: z.array(feature) }),
+    sectionOf('steps', { items: z.array(step) }),
+    sectionOf('docs'),
+    sectionOf('gallery', { limit: z.number().int().min(0).optional() }),
+    sectionOf('posts', { limit: z.number().int().min(0).optional() }),
+    sectionOf('cta', { title: z.string(), body: z.string().optional(), primary: link.optional(), secondary: link.optional() }),
+    sectionOf('logos', {
+      variant: z.enum(['row', 'grid']).default('row'),
+      items: z
+        .array(
+          z.strictObject({
+            name: nonEmpty,
+            src: nonEmpty,
+            href: nonEmpty.optional(),
+            width: z.number().positive().optional(),
+            height: z.number().positive().optional(),
+          }),
+        )
+        .min(1),
+      link: z.strictObject({ text: z.string().optional(), label: nonEmpty, href: nonEmpty }).optional(),
+    }),
+    sectionOf('stats', {
+      variant: z.enum(['row', 'cards', 'split']).default('row'),
+      items: z.array(z.strictObject({ value: nonEmpty, label: nonEmpty, detail: z.string().optional() })).min(1),
+    }),
+    sectionOf('testimonials', {
+      variant: z.enum(['single', 'grid']).default('grid'),
+      items: z
+        .array(
+          z.strictObject({ quote: nonEmpty, name: nonEmpty, role: z.string().optional(), avatar: nonEmpty.optional(), href: nonEmpty.optional() }),
+        )
+        .min(1),
+    }),
+    sectionOf('bento', {
+      variant: z.enum(['three-column', 'two-row']).default('three-column'),
+      items: z.array(
+        z.strictObject({
+          title: nonEmpty,
+          body: z.string(),
+          eyebrow: z.string().optional(),
+          href: nonEmpty.optional(),
+          media: z
+            .discriminatedUnion('kind', [
+              z.strictObject({ kind: z.literal('image'), src: nonEmpty, alt: z.string() }),
+              z.strictObject({ kind: z.literal('code'), code: z.string(), lang: z.string().optional() }),
+              z.strictObject({ kind: z.literal('stat'), value: nonEmpty, label: nonEmpty }),
+            ], { error: 'expected { kind: "image" | "code" | "stat", ... }' })
+            .optional(),
+        }),
+      ),
+    }),
+    sectionOf('faq', {
+      variant: z.enum(['accordion', 'columns']).default('accordion'),
+      items: z.array(z.strictObject({ question: nonEmpty, answer: nonEmpty, link: link.optional() })).min(1),
+    }),
+    sectionOf('showcase', {
+      variant: z.literal('cards').optional(),
+      items: z
+        .array(
+          z.strictObject({
+            title: nonEmpty,
+            body: z.string(),
+            href: nonEmpty,
+            image: nonEmpty.optional(),
+            alt: z.string().optional(),
+            label: z.string().optional(),
+            linkLabel: z.string().optional(),
+          }),
+        )
+        .min(1),
+    }),
+  ],
+  { error: 'unknown section type: expected features, steps, docs, gallery, posts, cta, logos, stats, testimonials, bento, faq or showcase' },
+);
+
+/** How many items a variant lays out: a different count would leave holes in its grid. */
+const VARIANT_ITEMS = /** @type {Record<string, Record<string, [number, string]>>} */ ({
+  testimonials: { single: [1, 'takes one item'] },
+  bento: { 'three-column': [4, 'takes exactly 4 items'], 'two-row': [5, 'takes exactly 5 items'] },
+});
+
+/** The existing section keys; `sections` replaces them all. */
+const SECTION_KEYS = ['features', 'docs', 'gallery', 'steps', 'cta'];
+
 const landing = z.strictObject({
   hero: z
     .strictObject({
@@ -54,18 +159,30 @@ const landing = z.strictObject({
       primary: link.optional(),
       secondary: link.optional(),
       demo: demo.optional(),
+      // A small pill above the title ("New: v2 is out"). `text` is inline md.
+      announcement: z.strictObject({ label: z.string().optional(), text: nonEmpty, href: nonEmpty.optional() }).optional(),
     })
     .optional(),
-  features: section(z.strictObject({ title: z.string(), body: z.string(), href: z.string().optional() })).optional(),
+  sections: z.array(landingSection).optional(),
+  features: section(feature).optional(),
   // The cards for the top-level docs sections, shown when there are no `features` (and at least two sections).
   docs: z.union([z.literal(false), z.strictObject({ title: z.string().optional(), intro: z.string().optional() })]).optional(),
-  steps: section(
-    z.strictObject({ title: z.string(), body: z.string(), code: z.string().optional(), lang: z.string().optional() }),
-  ).optional(),
+  steps: section(step).optional(),
   gallery: z.strictObject({ title: z.string().optional(), intro: z.string().optional(), limit: z.number().int().min(0).optional() }).optional(),
   cta: z
     .strictObject({ title: z.string(), body: z.string().optional(), primary: link.optional(), secondary: link.optional() })
     .optional(),
+});
+
+// A one-line notice above the header on every page, docs included. `text` is inline md.
+const banner = z.strictObject({
+  text: nonEmpty,
+  href: nonEmpty.optional(),
+  linkLabel: z.string().optional(),
+  variant: z.enum(['subtle', 'brand']).default('subtle'),
+  // Dismissal is remembered under this key; default: derived from the text, so a new text shows again.
+  id: nonEmpty.optional(),
+  dismissible: z.boolean().default(true),
 });
 
 /** Component slots a project can replace. Values are paths relative to the project root, or package specifiers. */
@@ -150,6 +267,7 @@ export const optionsSchema = z.strictObject({
   ogImageFor: z.string().optional(),
   theme: z.strictObject({ accent: z.string().optional(), accentDark: z.string().optional() }).default({}),
   landing: z.union([z.literal(false), landing]).default({}),
+  banner: banner.optional(),
   gallery: z
     .union([
       z.literal(false),
@@ -256,7 +374,30 @@ export function parseOptions(input) {
       description: options.gallery.description ?? text('galleryDescription'),
     };
   }
-  if (options.landing) {
+  if (options.landing?.sections) {
+    const l = options.landing;
+    const mixed = SECTION_KEYS.filter((k) => l[k] !== undefined);
+    /** @type {string[]} */
+    const problems = [];
+    if (mixed.length) problems.push(`landing: use either "sections" or features/docs/gallery/steps/cta, not both (found ${mixed.join(', ')})`);
+    // In the sections form only listed sections render; blog.landing values are the posts entry's defaults.
+    const posts = options.blog && options.blog.landing ? options.blog.landing : { title: text('latestPosts'), limit: BLOG_DEFAULTS.landing.limit };
+    l.sections = l.sections.map((/** @type {any} */ s, /** @type {number} */ i) => {
+      const where = `landing.sections[${i}]`;
+      if (s.type === 'gallery' && options.gallery === false) problems.push(`${where}: a gallery section needs the gallery page, but gallery is false`);
+      if (s.type === 'posts' && !options.blog) problems.push(`${where}: a posts section needs the blog; set blog: true (or a blog object)`);
+      const [count, rule] = VARIANT_ITEMS[s.type]?.[s.variant] ?? [];
+      if (count !== undefined && s.items.length !== count) {
+        problems.push(`${where}: ${s.type} "${s.variant}" ${rule} (got ${s.items.length})`);
+      }
+      if (s.type === 'features') return { title: text('featuresTitle'), ...s };
+      if (s.type === 'steps') return { title: text('stepsTitle'), ...s };
+      if (s.type === 'docs') return { title: text('documentation'), ...s };
+      if (s.type === 'posts') return { title: posts.title, limit: posts.limit, ...s };
+      return s;
+    });
+    if (problems.length) throw new ProjectSiteOptionsError(problems);
+  } else if (options.landing) {
     const l = options.landing;
     if (l.features) l.features = { title: text('featuresTitle'), ...l.features };
     if (l.steps) l.steps = { title: text('stepsTitle'), ...l.steps };
