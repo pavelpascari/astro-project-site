@@ -24,6 +24,8 @@ export { default as Logos } from './landing/Logos.astro';
 export { default as Stats } from './landing/Stats.astro';
 export { default as Testimonials } from './landing/Testimonials.astro';
 export { default as Faq } from './landing/Faq.astro';
+export { default as Bento } from './landing/Bento.astro';
+export { default as Showcase } from './landing/Showcase.astro';
 
 // Docs
 export { default as ChildCards } from './docs/ChildCards.astro';
@@ -63,6 +65,9 @@ export type {
   StatItem,
   TestimonialItem,
   FaqItem,
+  BentoItem,
+  BentoMedia,
+  ShowcaseItem,
   BlogEntry,
   BlogPostData,
   BlogAuthor,

@@ -252,6 +252,32 @@ Questions and answers: an `accordion` of native &lt;details> (each opens on its 
 | `variant` | `'accordion' \| 'columns'` | `'accordion'` | `accordion`: each answer opens on its own. `columns`: two columns, all open (one below 50rem). |
 | `items` (required) | `FaqItem[]` |  |  |
 
+#### Bento
+
+Mixed feature tiles: text with an optional image, code sample or stat. `three-column` (4 tiles): a tall tile on each side and two stacked in the middle. `two-row` (5 tiles): two tiles at 3:2, then three equal ones. Below 50rem the tiles stack in item order. A linked tile has a real link on its title, with a stretched hit area over the tile (no wrapper link), as feature cards do.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `id` | `string` |  | Anchor id. |
+| `title` | `string` |  |  |
+| `intro` | `string` |  |  |
+| `tone` | `'plain' \| 'surface'` |  | Section background. |
+| `variant` | `'three-column' \| 'two-row'` | `'three-column'` | `three-column`: 4 tiles, tall ones on the left and right. `two-row`: 5 tiles, 2 then 3. |
+| `items` (required) | `BentoItem[]` |  |  |
+
+#### Showcase
+
+Sites or projects built with it: cards with a screenshot, a small label, the title (a link), a line on what it shows and a link. `image` is a path or URL (an &lt;img>), or, from code, an imported image, which is optimised with &lt;Image>. The screenshot shows above the title but follows it in the markup, so the card reads title first.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `id` | `string` |  | Anchor id. |
+| `title` | `string` |  |  |
+| `intro` | `string` |  |  |
+| `tone` | `'plain' \| 'surface'` |  | Section background. |
+| `variant` | `'cards'` |  |  |
+| `items` (required) | `(Omit<ShowcaseItem, 'image'> & { image?: string \| ImageMetadata })[]` |  | As in config; from code, `image` may also be an imported image. `linkLabel` defaults to "Visit &lt;host>". |
+
 ### Docs
 #### ChildCards
 

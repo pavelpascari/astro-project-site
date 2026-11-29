@@ -248,6 +248,7 @@ export interface FaqSection extends SectionBase {
 
 export interface ShowcaseItem {
   title: string;
+  /** Inline Markdown. */
   body: string;
   href: string;
   /** Screenshot: a path under public/ or a URL. */

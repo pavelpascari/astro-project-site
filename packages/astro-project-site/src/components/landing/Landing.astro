@@ -17,6 +17,8 @@ import Logos from './Logos.astro';
 import Stats from './Stats.astro';
 import Testimonials from './Testimonials.astro';
 import Faq from './Faq.astro';
+import Bento from './Bento.astro';
+import Showcase from './Showcase.astro';
 import { landingSections } from '../../lib/landing-sections.mjs';
 import type { LandingSectionType } from '../../index';
 
@@ -36,6 +38,8 @@ const components: Partial<Record<LandingSectionType, (props: any) => any>> = {
   stats: Stats,
   testimonials: Testimonials,
   faq: Faq,
+  bento: Bento,
+  showcase: Showcase,
 };
 const entries = landingSections(landing, site).flatMap((entry) => {
   const Component = components[entry.type];
