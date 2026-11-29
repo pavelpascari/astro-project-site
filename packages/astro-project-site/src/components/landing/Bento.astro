@@ -231,11 +231,12 @@ const { id, title, intro, tone, variant = 'three-column', items } = Astro.props;
       min-height: 14rem;
       aspect-ratio: auto;
     }
-    /* In two-row the row's tallest text sets the height and an image fills what is left, at least 10rem, so a
-       16:10 image does not stretch the row and leave its row-mates half empty. */
+    /* Two-row: the row-mates' content sets the row's height and an image fills what is left, so a 16:10 image
+       does not stretch the row and leave its row-mates half empty. The floor is low (6rem) because a narrow
+       second-row tile's text plus a taller floor would itself become the tallest thing in the row. */
     .bento--two-row .media--image {
       flex: 1 1 0;
-      min-height: 10rem;
+      min-height: 6rem;
       aspect-ratio: auto;
     }
   }
