@@ -240,6 +240,17 @@ test('landing.sections: gallery and posts need their features on', () => {
   assert.deepEqual(problems(withSections([{ type: 'gallery' }, { type: 'posts' }], { blog: true })), []);
 });
 
+test('landing.sections: explicit ids are unique and not "hero"', () => {
+  const faq = { type: 'faq', items: [{ question: 'q', answer: 'a' }] };
+  assert.deepEqual(
+    problems(withSections([{ ...faq, id: 'help' }, { type: 'docs' }, { ...faq, id: 'help' }])),
+    ['landing.sections[2].id: "help" is already used by landing.sections[0]'],
+  );
+  assert.deepEqual(problems(withSections([{ type: 'docs', id: 'hero' }])), ['landing.sections[0].id: "hero" is taken by the hero; choose another id']);
+  // A default id equal to an explicit one is not a problem: landingSections moves the default along.
+  assert.deepEqual(problems(withSections([faq, { ...faq, id: 'faq' }])), []);
+});
+
 test('variant item counts', () => {
   const quote = { quote: 'q', name: 'n' };
   assert.match(problems(withSections([{ type: 'testimonials', variant: 'single', items: [quote, quote] }])).join('\n'), /^landing\.sections\[0\]: .*takes one item/);

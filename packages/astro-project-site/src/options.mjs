@@ -382,8 +382,14 @@ export function parseOptions(input) {
     if (mixed.length) problems.push(`landing: use either "sections" or features/docs/gallery/steps/cta, not both (found ${mixed.join(', ')})`);
     // In the sections form only listed sections render; blog.landing values are the posts entry's defaults.
     const posts = options.blog && options.blog.landing ? options.blog.landing : { title: text('latestPosts'), limit: BLOG_DEFAULTS.landing.limit };
+    /** @type {Map<string, number>} Explicit section ids so far, to the index that took each. */
+    const ids = new Map();
     l.sections = l.sections.map((/** @type {any} */ s, /** @type {number} */ i) => {
       const where = `landing.sections[${i}]`;
+      // A section's heading gets `<id>-title`, so `hero` would repeat the hero's own `hero-title`.
+      if (s.id === 'hero') problems.push(`${where}.id: "hero" is taken by the hero; choose another id`);
+      else if (s.id !== undefined && ids.has(s.id)) problems.push(`${where}.id: "${s.id}" is already used by landing.sections[${ids.get(s.id)}]`);
+      else if (s.id !== undefined) ids.set(s.id, i);
       if (s.type === 'gallery' && options.gallery === false) problems.push(`${where}: a gallery section needs the gallery page, but gallery is false`);
       if (s.type === 'posts' && !options.blog) problems.push(`${where}: a posts section needs the blog; set blog: true (or a blog object)`);
       const [count, rule] = VARIANT_ITEMS[s.type]?.[s.variant] ?? [];

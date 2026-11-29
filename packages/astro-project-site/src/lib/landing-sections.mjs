@@ -24,8 +24,10 @@ const DEFAULT_IDS = /** @type {Record<string, string>} */ ({ steps: 'how-it-work
  * @returns {LandingEntry[]}
  */
 export function landingSections(landing, site) {
+  // Explicit ids are taken first, so a default id never lands on one given later in the list (parseOptions has
+  // already rejected explicit ids that repeat).
   /** @type {Set<string>} */
-  const used = new Set();
+  const used = new Set((landing.sections ?? []).flatMap((s) => (s.id ? [s.id] : [])));
   /** @param {ResolvedLandingSection & { auto?: true }} section */
   const withId = (section) => {
     let id = section.id;

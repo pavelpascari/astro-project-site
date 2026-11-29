@@ -68,3 +68,19 @@ test('explicit id wins', () => {
   );
   assert.deepEqual(ids(list), ['numbers', 'stats', 'setup']);
 });
+
+test('a default id skips explicit ids, even ones later in the list', () => {
+  const list = landingSections(
+    {
+      sections: [
+        { type: 'stats', variant: 'row', items: [] },
+        { type: 'stats', variant: 'row', items: [] },
+        { type: 'faq', variant: 'accordion', items: [], id: 'stats-2' },
+        { type: 'faq', variant: 'accordion', items: [], id: 'stats' },
+      ],
+    },
+    site,
+  );
+  assert.deepEqual(ids(list), ['stats-3', 'stats-4', 'stats-2', 'stats']);
+  assert.equal(new Set(ids(list)).size, list.length);
+});
