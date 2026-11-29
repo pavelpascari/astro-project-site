@@ -20,7 +20,7 @@ const untitled = <T extends { title?: string }>({ title: _, ...rest }: T): Omit<
 
 const tabs = [
   { id: 'stats', label: 'Stats', entry: untitled(stats.cards), Component: Stats },
-  { id: 'logos', label: 'Logos', entry: untitled({ ...logos.row, link: logos.grid.link }), Component: Logos },
+  { id: 'logos', label: 'Logos', entry: untitled(logos.row), Component: Logos },
   { id: 'testimonials', label: 'Testimonials', entry: untitled(testimonials.grid), Component: Testimonials },
   { id: 'bento', label: 'Bento', entry: untitled(bento['three-column']), Component: Bento },
   { id: 'faq', label: 'FAQ', entry: untitled(faq.accordion), Component: Faq },

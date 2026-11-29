@@ -28,7 +28,12 @@ const friends: LogoItem[] = [
 ];
 
 export const logos = {
-  row: { type: 'logos', title: 'Used by', items: friends },
+  row: {
+    type: 'logos',
+    title: 'Used by',
+    items: friends,
+    link: { text: 'Using Tiny Parser?', label: 'Add your project', href: '/docs/' },
+  },
   grid: {
     type: 'logos',
     variant: 'grid',

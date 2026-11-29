@@ -415,7 +415,7 @@ code-toggle:defined:not([data-open]) .live-ex__preview {
   outline-offset: 2px;
 }
 /* Without the script every panel shows under its heading; with it the tab names the panel. */
-.lp-tabs-panel + .lp-tabs-panel {
+.lp-tabs:not(:defined) .lp-tabs-panel + .lp-tabs-panel {
   margin-top: calc(var(--site-space) * 2.5);
 }
 .lp-tabs-heading {
