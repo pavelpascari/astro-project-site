@@ -37,6 +37,26 @@ export function katexAssets() {
   return { dist, path: `_project-site/katex-${version}` };
 }
 
+/**
+ * Keeps d3-transition in Mermaid's bundle. It adds `selection.transition()` and `selection.interrupt()` to
+ * d3-selection as a side effect of being imported, and Mermaid's flowchart tooltips call `transition()` on hover.
+ * Mermaid imports it through "d3", whose package says `"sideEffects": false`, so a production build drops the
+ * re-export and the patch with it ("t.transition is not a function" on every hover). Marking both modules as having
+ * side effects keeps it.
+ * @returns {import('vite').Plugin}
+ */
+export function keepD3Transition() {
+  return {
+    name: 'project-site:keep-d3-transition',
+    enforce: 'pre',
+    async resolveId(source, importer, options) {
+      if (source !== 'd3' && source !== 'd3-transition') return null;
+      const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
+      return resolved && { ...resolved, moduleSideEffects: true };
+    },
+  };
+}
+
 /** Default for each switch in the `markdown` option. */
 export const MARKDOWN_DEFAULTS = { alerts: true, emoji: true, math: true, mermaid: true, headingLinks: true, codeWrapToggle: true };
 
@@ -127,6 +147,7 @@ export function markdownIntegration(options) {
           if (limit === undefined) updateConfig({ vite: { build: { chunkSizeWarningLimit: 1600 } } });
           // Mermaid's optional ELK layout engine is EPL-2.0: replaced by a stub (see client/elk-stub.ts).
           updateConfig({ vite: { resolve: { alias: [{ find: /^elkjs\/lib\/elk\.bundled\.js$/, replacement: own('markdown/client/elk-stub.ts') }] } } });
+          updateConfig({ vite: { plugins: [keepD3Transition()] } });
         }
         // Expressive Code's <Code> component reads its plugins from the project's ec.config.mjs; without one, serve ours.
         const EC_CONFIG = 'virtual:astro-expressive-code/ec-config';

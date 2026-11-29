@@ -29,6 +29,13 @@
 - Labels for the new text, translated in French, German and Spanish like the others: `announcement`,
   `dismissAnnouncement` and `learnMore` (the banner) and `visit` (a showcase card's default link, "Visit {name}").
 
+### Fixed
+
+- Mermaid flowcharts no longer throw "t.transition is not a function" in the console when the pointer moves over a
+  node ([#8](https://github.com/pavelpascari/astro-project-site/issues/8)). The production bundle dropped
+  d3-transition, which Mermaid's tooltips need: `d3` declares itself free of side effects, so the bundler removed
+  the import that installs `selection.transition()`. The integration now keeps it when Mermaid is installed.
+
 ## 0.1.0-beta.9 - 2026-11-28
 
 ### Changed
