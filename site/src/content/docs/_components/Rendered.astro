@@ -67,6 +67,10 @@ const { code, title = 'src/pages/example.astro', lang = 'astro', caption } = Ast
   .rendered__preview :global(p) {
     margin: 0 0 1em;
   }
+  /* As in base.css, with no specificity, so the components' own link colours win. */
+  :global(:where(.rendered__preview) a) {
+    color: var(--site-link);
+  }
   .rendered__preview :global(.site-container) {
     width: 100%;
     max-width: var(--site-max-width);

@@ -186,6 +186,96 @@ Used by `nav`, `hero.primary`/`secondary` and `cta.primary`/`secondary`.
 | `href` | `string` |  | Makes the pill a link. |
 <!-- /gen -->
 
+### LandingSection
+
+One `landing.sections` entry: `type` picks the section, and every type takes these fields. Each type's own fields
+are the props of its component in [Components](/docs/reference/components/#landing-page-sections) (`type: 'logos'`
+takes the props of `Logos`, and so on). Every type, rendered: [Landing sections](/docs/guides/landing-sections/).
+
+<!-- gen:interface name=SectionBase -->
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | `string` |  | Anchor id of the section. Default: its type (`steps`: `how-it-works`, `posts`: `latest-posts`); repeats get `-2`, `-3`. |
+| `title` | `string` |  | Heading. |
+| `intro` | `string` |  | Paragraph under the heading. |
+| `tone` | `'plain' \| 'surface'` |  | Background: `plain` or `surface` (a tinted band). `gallery` defaults to `surface`; `cta` is a panel and ignores it. |
+<!-- /gen -->
+
+The items of `logos`, `stats`, `testimonials`, `bento`, `faq` and `showcase` (`features` and `steps` take
+[Feature](#feature) and [Step](#step)):
+
+#### LogoItem
+
+<!-- gen:interface name=LogoItem -->
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | `string` | yes |  |
+| `src` | `string` | yes | Image path under public/ or a URL. |
+| `href` | `string` |  |  |
+| `width` | `number` |  |  |
+| `height` | `number` |  |  |
+<!-- /gen -->
+
+#### StatItem
+
+<!-- gen:interface name=StatItem -->
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `value` | `string` | yes |  |
+| `label` | `string` | yes |  |
+| `detail` | `string` |  | Inline Markdown. |
+<!-- /gen -->
+
+#### TestimonialItem
+
+<!-- gen:interface name=TestimonialItem -->
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `quote` | `string` | yes | Inline Markdown. |
+| `name` | `string` | yes |  |
+| `role` | `string` |  |  |
+| `avatar` | `string` |  | Picture: a path under public/ or a URL. |
+| `href` | `string` |  | Makes the name a link. |
+<!-- /gen -->
+
+#### BentoItem
+
+`media` is one of `{ kind: 'image', src, alt }`, `{ kind: 'code', code, lang? }` or `{ kind: 'stat', value, label }`.
+
+<!-- gen:interface name=BentoItem -->
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `title` | `string` | yes |  |
+| `body` | `string` | yes | Inline Markdown. |
+| `eyebrow` | `string` |  | A small line above the title. |
+| `href` | `string` |  |  |
+| `media` | `BentoMedia` |  |  |
+<!-- /gen -->
+
+#### FaqItem
+
+<!-- gen:interface name=FaqItem -->
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `question` | `string` | yes |  |
+| `answer` | `string` | yes | Inline Markdown. |
+| `link` | `LinkAction` |  | A "read more" link under the answer. |
+<!-- /gen -->
+
+#### ShowcaseItem
+
+<!-- gen:interface name=ShowcaseItem -->
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `title` | `string` | yes |  |
+| `body` | `string` | yes | Inline Markdown. |
+| `href` | `string` | yes |  |
+| `image` | `string` |  | Screenshot: a path under public/ or a URL. |
+| `alt` | `string` |  |  |
+| `label` | `string` |  | A small tag on the card. |
+| `linkLabel` | `string` |  | Text of the card's link. |
+<!-- /gen -->
+
 ## BannerOptions
 
 The `banner` option: a one-line notice above the header on every page, docs included.

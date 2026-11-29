@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### Added
+
+- `landing.sections` option: the sections under the hero as one ordered list, each entry picked by `type`. Only the
+  listed sections render, a type can appear more than once, and each gets an anchor id (its type by default, with
+  `-2`, `-3` for repeats). It replaces the `features`, `docs`, `gallery`, `steps` and `cta` keys, which keep working
+  as before; using both fails with a message naming the keys. A mistake names the entry, e.g.
+  `landing.sections[2]: unknown option "varient"`.
+- Six new section types for `landing.sections`, besides `features`, `steps`, `docs`, `gallery`, `posts` and `cta`:
+  `logos` (row or grid, for users or sponsors), `stats` (row, cards or split), `testimonials` (one quote or a grid),
+  `faq` (an accordion of native `<details>`, no script, or two columns), `bento` (feature tiles with an image, code
+  or stat: 4 in three columns, or 5 in two rows) and `showcase` (cards with a screenshot and a link). Text fields
+  take inline Markdown (code, links, `**strong**`, `*em*`); raw HTML is escaped.
+- `landing.hero.announcement`: a small pill above the hero title (`label`, `text`, optional `href`), e.g. "New:
+  2.0 is out".
+- `banner` option: a one-line notice above the header on every page, docs included. `subtle` or `brand`, an
+  optional link, and a close button that remembers the dismissal until the text (or `id`) changes. Without
+  JavaScript it simply shows.
+- New exports from `astro-project-site/components`: `Logos`, `Stats`, `Testimonials`, `Faq`, `Bento`, `Showcase`
+  and `Banner`, for your own pages, with their item types (`LogoItem`, `StatItem`, …); `Hero` takes an
+  `announcement` prop. `LandingSection`, `BannerOptions` and `HeroAnnouncement` are exported from
+  `astro-project-site`.
+
 ## 0.1.0-beta.9 - 2026-11-28
 
 ### Changed

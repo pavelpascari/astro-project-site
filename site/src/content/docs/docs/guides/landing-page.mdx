@@ -1,6 +1,6 @@
 ---
 title: Landing page
-description: The landing page from config (hero, live demo, features, steps, gallery strip, call to action), or your own page built from the same components.
+description: The landing page from config (hero, live demo, features, steps, gallery strip, call to action, or logos, stats, testimonials, FAQ, bento and showcase sections in any order), or your own page built from the same components.
 sidebar:
   order: 2
 ---
@@ -77,7 +77,7 @@ projectSite({
 }),
 ```
 
-The sections render in this order: hero, features, gallery strip, steps, call to action. A section without content
+With these keys, the sections render in this order: hero, features, gallery strip, steps, call to action. A section without content
 is left out: no `features` means no features section; the gallery strip shows when `gallery` is not `false`, the
 collection has items, and `landing.gallery.limit` is not `0`. `features` and `steps` take an array or
 `{ title, intro, items }`. Every field: [LandingContent](/docs/reference/options/#landingcontent).
@@ -98,6 +98,30 @@ demo: {
 ```
 
 For a JSON spec run by your library, set `runner` (see [custom runners](/docs/guides/live-examples/#custom-runners)).
+
+## Sections in any order
+
+`landing.sections` lists the sections under the hero, in the order they render. It has more types than the keys
+above: logos, stats, testimonials, FAQ, bento tiles and a showcase, as well as features, steps, docs cards, the
+gallery strip, latest posts and a call to action. A type can appear more than once.
+
+```js title="astro.config.mjs"
+landing: {
+  hero: { primary: { label: 'Get started', href: '/docs/' } },
+  sections: [
+    { type: 'logos', title: 'Used by', items: [{ name: 'Quillstack', src: '/logos/quillstack.svg' }] },
+    { type: 'features', items: [{ title: 'Small', body: 'One module, no dependencies.' }] },
+    { type: 'stats', items: [{ value: '4.2 kB', label: 'Gzipped' }, { value: '0', label: 'Dependencies' }] },
+    { type: 'faq', items: [{ question: 'Does it need a build step?', answer: 'No.' }] },
+    { type: 'cta', title: 'Ready?', primary: { label: 'Read the docs', href: '/docs/' } },
+  ],
+},
+```
+
+Only the listed sections render: with `sections`, nothing else is added (no docs cards, gallery strip or latest
+posts). Use `sections` or the `features`, `docs`, `gallery`, `steps` and `cta` keys, not both: the build fails if
+they are mixed. A `gallery` or `posts` entry needs the gallery or the blog to be on. Every type and variant,
+rendered with its config: [Landing sections](/docs/guides/landing-sections/).
 
 ## The components, rendered
 
