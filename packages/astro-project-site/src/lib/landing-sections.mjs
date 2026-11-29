@@ -16,7 +16,7 @@
  */
 
 /** Today's anchor ids where they differ from the type. */
-const DEFAULT_IDS = /** @type {Record<string, string>} */ ({ steps: 'how-it-works' });
+const DEFAULT_IDS = /** @type {Record<string, string>} */ ({ steps: 'how-it-works', posts: 'latest-posts' });
 
 /**
  * @param {ResolvedLanding} landing

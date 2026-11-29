@@ -166,17 +166,20 @@ The landing page's gallery section: the first few gallery items and a link to th
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `id` | `string` | `'gallery'` | Anchor id. |
 | `title` | `string` | `t('gallery')` |  |
 | `intro` | `string` |  |  |
 | `limit` | `number` | `3` |  |
 | `kinds` | `string[]` |  | Only items of these kinds. |
+| `tone` | `'plain' \| 'surface'` | `'surface'` | Section background. |
 
 #### CallToAction
 
-The closing call to action.
+The closing call to action: a panel of its own (not a Section), so it has no `tone`.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `id` | `string` | `'cta'` | Anchor id; the heading gets `<id>-title`. The default sets only the heading's id; any other id also goes on the section. |
 | `title` (required) | `string` |  |  |
 | `body` | `string` |  |  |
 | `primary` | `LinkAction` |  |  |
@@ -329,6 +332,7 @@ A post's tags, each a link to its tag page.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `id` | `string` | `'latest-posts'` | Anchor id. |
 | `title` | `string` | `t('latestPosts')` |  |
 | `intro` | `string` |  |  |
 | `limit` | `number` | `3` | How many posts. Default 3. |

@@ -107,13 +107,13 @@ export type LandingSectionType = LandingSection['type'];
 
 /** Fields every `landing.sections` entry takes. */
 export interface SectionBase {
-  /** Anchor id of the section. Default: its type (`steps`: `how-it-works`); repeats get `-2`, `-3`. */
+  /** Anchor id of the section. Default: its type (`steps`: `how-it-works`, `posts`: `latest-posts`); repeats get `-2`, `-3`. */
   id?: string;
   /** Heading. */
   title?: string;
   /** Paragraph under the heading. */
   intro?: string;
-  /** Background: `plain` or `surface` (a tinted band). */
+  /** Background: `plain` or `surface` (a tinted band). `gallery` defaults to `surface`; `cta` is a panel and ignores it. */
   tone?: 'plain' | 'surface';
 }
 

@@ -1,21 +1,25 @@
 ---
-// The closing call to action.
+// The closing call to action: a panel of its own (not a Section), so it has no `tone`.
 import '../../styles/components.css';
 import type { LinkAction } from '../../index';
 
 interface Props {
+  /** Anchor id; the heading gets `<id>-title`. The default sets only the heading's id; any other id also goes on
+   * the section. */
+  id?: string;
   title: string;
   body?: string;
   primary?: LinkAction;
   secondary?: LinkAction;
 }
-const { title, body, primary, secondary } = Astro.props;
+const { id = 'cta', title, body, primary, secondary } = Astro.props;
+const headingId = `${id}-title`;
 ---
 
-<section class="cta" aria-labelledby="cta-title">
+<section id={id === 'cta' ? undefined : id} class="cta" aria-labelledby={headingId}>
   <div class="site-container">
     <div class="panel">
-      <h2 id="cta-title">{title}</h2>
+      <h2 id={headingId}>{title}</h2>
       {body && <p>{body}</p>}
       <div class="actions">
         {

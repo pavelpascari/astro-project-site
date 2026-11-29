@@ -11,6 +11,8 @@ import { listUrl } from '../../blog/posts.mjs';
 import { t } from '../../lib/labels';
 
 interface Props {
+  /** Anchor id. */
+  id?: string;
   title?: string;
   intro?: string;
   /** How many posts. Default 3. */
@@ -18,14 +20,14 @@ interface Props {
   /** Section background. */
   tone?: 'plain' | 'surface';
 }
-const { title = t('latestPosts'), intro, limit = 3, tone = 'plain' } = Astro.props;
+const { id = 'latest-posts', title = t('latestPosts'), intro, limit = 3, tone = 'plain' } = Astro.props;
 const posts = site.blog ? (await blogPosts()).slice(0, limit) : [];
 const blog = site.blog;
 ---
 
 {
   blog && posts.length > 0 && (
-    <Section id="latest-posts" title={title} intro={intro} tone={tone}>
+    <Section id={id} title={title} intro={intro} tone={tone}>
       <ul class="latest">
         {posts.map((post) => (
           <li>

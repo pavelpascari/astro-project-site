@@ -37,7 +37,7 @@ test('keys form takes the posts entry from blog.landing', () => {
   const blog = { landing: { title: 'News', limit: 2 } };
   const list = landingSections({ cta: { title: 'Try it' } }, { gallery: false, blog });
   assert.deepEqual(types(list), ['posts', 'cta']);
-  assert.deepEqual(list[0], { type: 'posts', id: 'posts', title: 'News', limit: 2 });
+  assert.deepEqual(list[0], { type: 'posts', id: 'latest-posts', title: 'News', limit: 2 });
   assert.deepEqual(ids(landingSections({}, { gallery: false, blog: { landing: { title: 'News', limit: 0 } } })), []);
   assert.deepEqual(ids(landingSections({}, { gallery: false, blog: { landing: false } })), []);
 });
@@ -51,6 +51,8 @@ test('sections form renders exactly the list', () => {
   assert.ok(!list.some((s) => s.type === 'gallery'));
   assert.ok(!list.some((s) => s.auto));
   assert.deepEqual(ids(landingSections({ sections: [{ type: 'steps', title: 'How', items: [step] }] }, site)), ['how-it-works']);
+  const posts = landingSections({ sections: [{ type: 'posts', title: 'News', limit: 2 }, { type: 'posts', title: 'More', limit: 2 }] }, site);
+  assert.deepEqual(ids(posts), ['latest-posts', 'latest-posts-2']);
 });
 
 test('explicit id wins', () => {
