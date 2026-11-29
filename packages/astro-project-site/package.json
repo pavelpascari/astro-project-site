@@ -57,7 +57,7 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "check": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json && astro check --tsconfig tsconfig.astro.json --minimumSeverity warning",
     "prepack": "node scripts/pack-starter.mjs",
     "postpack": "node scripts/pack-starter.mjs --clean"
   },
@@ -81,6 +81,7 @@
     "starlight-links-validator": "^0.27.0"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@astrojs/starlight": "^0.43.1",
     "astro": "^7.4.13",
     "typescript": "^6.0.3"

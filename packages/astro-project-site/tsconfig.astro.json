@@ -1,0 +1,7 @@
+{
+  // `npm run check`, second half: `astro check` of the landing page's .astro components, which tsc cannot read
+  // (e.g. Landing.astro's component map must cover every section type, with matching props). The other components
+  // import Starlight's virtual modules, which only exist inside a project; site/ and starters/default/ check those.
+  "extends": "./tsconfig.json",
+  "include": ["types/*.d.ts", "src/**/*.ts", "src/**/*.mjs", "src/components/landing/*.astro", "src/components/blog/LatestPosts.astro"]
+}

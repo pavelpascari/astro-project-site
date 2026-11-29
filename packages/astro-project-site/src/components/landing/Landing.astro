@@ -19,15 +19,15 @@ import Testimonials from './Testimonials.astro';
 import Faq from './Faq.astro';
 import Bento from './Bento.astro';
 import Showcase from './Showcase.astro';
-import { landingSections } from '../../lib/landing-sections.mjs';
+import { landingSections, type LandingEntry } from '../../lib/landing-sections.mjs';
 import type { LandingSectionType } from '../../index';
 
 const landing = site.landing || {};
 const hero = landing.hero ?? {};
 const demo = hero.demo;
-// Each entry renders through its type's component, which gets the entry as props. A type with no component here
-// renders nothing.
-const components: Partial<Record<LandingSectionType, (props: any) => any>> = {
+// Each entry renders through its type's component, which gets the entry as props. `satisfies` makes a missing
+// type, or a component whose props do not take that type's entry, a type error (astro check).
+const components = {
   features: FeaturesSection,
   docs: DocsSection,
   gallery: GalleryStrip,
@@ -40,11 +40,11 @@ const components: Partial<Record<LandingSectionType, (props: any) => any>> = {
   faq: Faq,
   bento: Bento,
   showcase: Showcase,
-};
-const entries = landingSections(landing, site).flatMap((entry) => {
-  const Component = components[entry.type];
-  return Component ? [{ Component, entry }] : [];
-});
+} satisfies { [K in LandingSectionType]: (props: Extract<LandingEntry, { type: K }>) => unknown };
+const entries = landingSections(landing, site).map((entry) => ({
+  Component: components[entry.type] as (props: LandingEntry) => unknown,
+  entry,
+}));
 ---
 
 <Hero
