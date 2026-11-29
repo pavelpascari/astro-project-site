@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-beta.10 - 2026-11-29
+
 ### Added
 
 - `landing.sections` option: the sections under the hero as one ordered list, each entry picked by `type`. Only the
