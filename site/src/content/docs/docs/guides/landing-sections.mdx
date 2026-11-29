@@ -1,0 +1,184 @@
+---
+title: Landing sections
+description: Every landing.sections type and variant (logos, stats, testimonials, FAQ, bento, showcase and the rest), rendered, with the config for each.
+sidebar:
+  order: 2.5
+---
+
+import { Code } from '@astrojs/starlight/components';
+import { Logos, Stats, Testimonials, Faq, Bento, Showcase } from 'astro-project-site/components';
+import Rendered from '../../_components/Rendered.astro';
+import {
+  logos,
+  stats,
+  testimonials,
+  faq,
+  bento,
+  showcase,
+  announcement,
+  banner,
+  asProps,
+  toJs,
+} from '../../../../components/landing/samples';
+
+export const announcementCode = `landing: {\n  hero: {\n    announcement: ${toJs(announcement, 4)},\n  },\n},`;
+export const note = 'Sample content for Tiny Parser, an imaginary library';
+export const bannerCode = `banner: ${toJs(banner)},`;
+
+Each entry in `landing.sections` is one section of the landing page, rendered in the order you list them (see
+[Sections in any order](/docs/guides/landing-page/#sections-in-any-order)). Below, every type and variant is
+rendered by this page at build time, above the entry that produces it. The samples are for an imaginary library,
+Tiny Parser.
+
+These fields take inline Markdown (code, links, `**strong**` and `*em*`; HTML is shown as text): stats `detail`,
+testimonials `quote`, bento and showcase `body`, faq `answer`, logos `link.text`, and the `text` of the banner and
+of the hero announcement. Everything else, `intro` and the features, steps and cta `body` included, is plain text.
+Every type takes `id`, `title`, `intro` and `tone`; the rest are the props of its component. Fields:
+[LandingSection](/docs/reference/options/#landingsection) and
+[Components](/docs/reference/components/#landing-page-sections).
+
+## Logos
+
+Projects that use yours, or sponsors. Logos are drawn in the text colour, so a dark SVG or a white PNG reads the
+same in both themes; use images with transparent backgrounds. `link` adds a line under the logos.
+
+### Row
+
+<Rendered code={toJs(logos.row)} lang="js" title="" note={note}>
+  <Logos {...asProps(logos.row)} />
+</Rendered>
+
+### Grid
+
+<Rendered code={toJs(logos.grid)} lang="js" title="" note={note}>
+  <Logos {...asProps(logos.grid)} />
+</Rendered>
+
+## Stats
+
+A few numbers: downloads, size, coverage. `detail` is a muted line under the label.
+
+### Row
+
+<Rendered code={toJs(stats.row)} lang="js" title="" note={note}>
+  <Stats {...asProps(stats.row)} />
+</Rendered>
+
+### Cards
+
+<Rendered code={toJs(stats.cards)} lang="js" title="" note={note}>
+  <Stats {...asProps(stats.cards)} />
+</Rendered>
+
+### Split
+
+The heading and intro on the left, the numbers in a 2×2 grid on the right. Four items fill it.
+
+<Rendered code={toJs(stats.split)} lang="js" title="" note={note}>
+  <Stats {...asProps(stats.split)} />
+</Rendered>
+
+## Testimonials
+
+Quotes from people who use it. `avatar` is optional; `href` makes the name a link.
+
+### Single
+
+One large quote. It takes exactly one item.
+
+<Rendered code={toJs(testimonials.single)} lang="js" title="" note={note}>
+  <Testimonials {...asProps(testimonials.single)} />
+</Rendered>
+
+### Grid
+
+<Rendered code={toJs(testimonials.grid)} lang="js" title="" note={note}>
+  <Testimonials {...asProps(testimonials.grid)} />
+</Rendered>
+
+## FAQ
+
+Questions and answers. `link` adds a "read more" link under an answer.
+
+### Accordion
+
+Each answer opens on its own, with a click or the keyboard, and no script.
+
+<Rendered code={toJs(faq.accordion)} lang="js" title="" note={note}>
+  <Faq {...asProps(faq.accordion)} />
+</Rendered>
+
+### Columns
+
+Every answer shown, in two columns (one on small screens).
+
+<Rendered code={toJs(faq.columns)} lang="js" title="" note={note}>
+  <Faq {...asProps(faq.columns)} />
+</Rendered>
+
+## Bento
+
+Feature tiles of different sizes, each with an optional image, code sample or stat in `media`. On small screens
+the tiles stack in item order.
+
+### Three columns
+
+A tall tile on each side and two stacked in the middle. It takes exactly 4 items.
+
+<Rendered code={toJs(bento['three-column'])} lang="js" title="" note={note}>
+  <Bento {...asProps(bento['three-column'])} />
+</Rendered>
+
+### Two rows
+
+Two tiles, then three. It takes exactly 5 items.
+
+<Rendered code={toJs(bento['two-row'])} lang="js" title="" note={note}>
+  <Bento {...asProps(bento['two-row'])} />
+</Rendered>
+
+## Showcase
+
+Sites or projects built with yours: a screenshot, a label, a line on each and a link. The link text defaults to
+"Visit &lt;host>"; `linkLabel` changes it.
+
+### Cards
+
+<Rendered code={toJs(showcase.cards)} lang="js" title="" note={note}>
+  <Showcase {...asProps(showcase.cards)} />
+</Rendered>
+
+## The other types
+
+`features`, `steps` and `cta` take the same content as the keys of the same name; they are rendered on
+[Landing page](/docs/guides/landing-page/#the-components-rendered). `docs`, `gallery` and `posts` show what the
+site already has: the top-level docs sections, the first gallery items and the latest posts.
+
+```js
+sections: [
+  { type: 'features', items: [{ title: 'Small', body: 'No dependencies.' }] },
+  {
+    type: 'steps',
+    items: [{ title: 'Install', body: 'Add it.', code: 'npm i tiny-parser' }],
+  },
+  { type: 'docs' },
+  { type: 'gallery', limit: 3 }, // needs the gallery
+  { type: 'posts', limit: 3 }, // needs the blog
+  { type: 'cta', title: 'Ready?', primary: { label: 'Docs', href: '/docs/' } },
+],
+```
+
+## Announcement and banner
+
+Two short notices outside `sections`. `landing.hero.announcement` is a pill above the hero title, a link when it
+has an `href`:
+
+<Code code={announcementCode} lang="js" />
+
+`banner` is a top-level option: a one-line bar above the header on every page, docs included, so it isn't
+rendered here. Visitors can close it, and it stays closed until its text changes (or its `id`, if you set one).
+On phones the text is cut to two lines, so put the link in `href`, not in the text. `variant: 'brand'` gives it
+the accent colour. Fields: [HeroAnnouncement](/docs/reference/options/#heroannouncement),
+[BannerOptions](/docs/reference/options/#banneroptions).
+
+<Code code={bannerCode} lang="js" />

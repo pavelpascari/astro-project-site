@@ -1,0 +1,165 @@
+---
+// Questions and answers: an `accordion` of native <details> (each opens on its own, by mouse or keyboard, with no
+// script), or two `columns` with every answer shown. The question is an <h3> in both, so it sits under the section
+// heading in the outline; in the accordion it is inside the <summary>, which keeps the whole row clickable.
+import Section from './Section.astro';
+import { inlineMarkdown } from '../../lib/inline-md.mjs';
+import type { FaqItem } from '../../index';
+
+interface Props {
+  /** Anchor id. */
+  id?: string;
+  title?: string;
+  intro?: string;
+  /** Section background. */
+  tone?: 'plain' | 'surface';
+  /** `accordion`: each answer opens on its own. `columns`: two columns, all open (one below 50rem). */
+  variant?: 'accordion' | 'columns';
+  items: FaqItem[];
+}
+const { id, title, intro, tone, variant = 'accordion', items } = Astro.props;
+---
+
+<Section id={id} title={title} intro={intro} tone={tone} class="faq-section">
+  <div class:list={['faq', `faq--${variant}`]}>
+    {
+      items.map((item) => {
+        const answer = (
+          <div class="answer">
+            <p set:html={inlineMarkdown(item.answer)} />
+            {item.link && (
+              <p class="more">
+                <a href={item.link.href}>
+                  <span aria-hidden="true">→</span> {item.link.label}
+                </a>
+              </p>
+            )}
+          </div>
+        );
+        return variant === 'accordion' ? (
+          <details class="item">
+            <summary>
+              <h3>{item.question}</h3>
+              <svg class="marker" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                <path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </summary>
+            {answer}
+          </details>
+        ) : (
+          <div class="item">
+            <h3>{item.question}</h3>
+            {answer}
+          </div>
+        );
+      })
+    }
+  </div>
+</Section>
+
+<style>
+  /* Layout follows the section's own width (a container), not the viewport's, so the section also fits a narrow column. */
+  :global(.faq-section) {
+    container-type: inline-size;
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 650;
+    line-height: 1.4;
+    color: var(--site-text);
+    overflow-wrap: anywhere;
+  }
+  .answer {
+    color: var(--site-muted);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  .answer p {
+    margin: 0;
+  }
+  .answer .more {
+    margin-block-start: 0.5rem;
+  }
+  .more a {
+    color: var(--site-link);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .more a:hover {
+    text-decoration: underline;
+  }
+
+  .faq--accordion {
+    max-width: 48rem;
+    border-block-start: 1px solid var(--site-border);
+  }
+  /* Rows split by hairlines. The resets undo the boxed <details> style that site pages give Markdown content. */
+  .faq--accordion .item {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-block-end: 1px solid var(--site-border);
+    border-radius: 0;
+    background: none;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--site-space);
+    margin: 0;
+    padding: calc(var(--site-space) * 1.125) 0;
+    border: 0;
+    font-weight: inherit;
+    cursor: pointer;
+    list-style: none;
+    border-radius: var(--site-radius-sm);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover h3 {
+    color: var(--site-link);
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--site-focus);
+    outline-offset: 2px;
+  }
+  /* A chevron, symmetric so it reads the same right to left: points down when closed, up when open. */
+  .marker {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--site-muted);
+    transition: transform 0.2s ease;
+  }
+  details[open] > summary .marker {
+    transform: rotate(180deg);
+  }
+  .faq--accordion .answer {
+    padding-block-end: calc(var(--site-space) * 1.25);
+    padding-inline-end: calc(var(--site-space) * 2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marker {
+      transition: none;
+    }
+  }
+
+  .faq--columns {
+    display: grid;
+    gap: calc(var(--site-space) * 2) calc(var(--site-space) * 3);
+  }
+  .faq--columns .item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  @container (min-width: 40rem) {
+    .faq--columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

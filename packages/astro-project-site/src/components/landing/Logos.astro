@@ -1,0 +1,167 @@
+---
+// "Used by" or sponsor logos, in a centred row or in bordered tiles, with an optional link line under them.
+// Logos are drawn as one-colour silhouettes in the text colour (a CSS filter), so a black SVG, a white PNG and a
+// coloured logo all read the same in light and dark. Use images with transparent backgrounds.
+import Section from './Section.astro';
+import { inlineMarkdown } from '../../lib/inline-md.mjs';
+import type { LogoItem } from '../../index';
+
+interface Props {
+  /** Anchor id. */
+  id?: string;
+  title?: string;
+  intro?: string;
+  /** Section background. */
+  tone?: 'plain' | 'surface';
+  /** `row`: centred and wrapping. `grid`: tiles with hairline borders. */
+  variant?: 'row' | 'grid';
+  items: LogoItem[];
+  /** A line under the logos ending in a link; `text` is inline Markdown. */
+  link?: { text?: string; label: string; href: string };
+}
+const { id, title, intro, tone, variant = 'row', items, link } = Astro.props;
+---
+
+<Section id={id} title={title} intro={intro} tone={tone} class="logos-section">
+  <ul class:list={['logos', `logos--${variant}`]} role="list">
+    {
+      items.map((item) => {
+        const img = (
+          <img
+            src={item.src}
+            alt={item.name}
+            width={item.width}
+            height={item.height}
+            loading="lazy"
+            decoding="async"
+          />
+        );
+        return <li>{item.href ? <a class="logo" href={item.href}>{img}</a> : <span class="logo">{img}</span>}</li>;
+      })
+    }
+  </ul>
+  {
+    link && (
+      <p class="more">
+        <span class="pill">
+          {link.text && <span class="text" set:html={inlineMarkdown(link.text)} />}
+          <a class="pill-link" href={link.href}>
+            {link.label} <span aria-hidden="true">→</span>
+          </a>
+        </span>
+      </p>
+    )
+  }
+</Section>
+
+<style>
+  /* Layout follows the section's own width (a container), not the viewport's, so the section also fits a narrow column. */
+  :global(.logos-section) {
+    container-type: inline-size;
+  }
+  :global(.logos-section .section-header) {
+    margin-inline: auto;
+    text-align: center;
+  }
+  .logos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+    border-radius: var(--site-radius-sm);
+  }
+  /* Silhouette in the text colour: black in light, white in dark (dark is the default theme). */
+  img {
+    display: block;
+    height: 2.25rem;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    opacity: 0.6;
+    transition: opacity 0.15s ease;
+  }
+  :global(:root[data-theme='light']) img {
+    filter: brightness(0);
+    opacity: 0.55;
+  }
+  a.logo:hover img,
+  a.logo:focus-visible img {
+    opacity: 1;
+  }
+  a.logo:focus-visible {
+    outline: 2px solid var(--site-focus);
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    img {
+      transition: none;
+    }
+  }
+
+  .logos--row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    /* Gaps shrink with the section, so four logos stay on one line in a narrow column. */
+    gap: calc(var(--site-space) * 1.25) clamp(1.5rem, 5cqi, calc(var(--site-space) * 2.5));
+  }
+
+  .logos--grid {
+    display: grid;
+    /* Two columns, then as many as fit: never three tiles over one. */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--site-space) * 0.75);
+  }
+  @container (min-width: 48rem) {
+    .logos--grid {
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    }
+  }
+  .logos--grid .logo {
+    height: 100%;
+    padding: calc(var(--site-space) * 1.25) var(--site-space);
+    border: 1px solid var(--site-border);
+    border-radius: var(--site-radius);
+    background: var(--site-bg);
+  }
+  .logos--grid a.logo:hover {
+    border-color: color-mix(in oklab, var(--site-accent) 55%, var(--site-border));
+  }
+
+  .more {
+    display: flex;
+    justify-content: center;
+    margin: calc(var(--site-space) * 2) 0 0;
+  }
+  .pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 0.5rem;
+    max-width: 100%;
+    padding: 0.375rem 1rem;
+    border: 1px solid var(--site-border);
+    border-radius: 999px;
+    background: var(--site-bg);
+    color: var(--site-muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .pill-link {
+    color: var(--site-link);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .pill-link:hover {
+    text-decoration: underline;
+  }
+</style>

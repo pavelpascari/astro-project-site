@@ -145,3 +145,103 @@ test('header search: compact on site pages, the full field on docs, phones uncha
   // The overflow check still counts the search, so a full field still moves the nav into the menu when needed.
   assert.match(header, /squeezed\(search\)/);
 });
+
+test('banner: dismissal is remembered before paint, and the docs header makes room for it without :has()', async () => {
+  const { BANNER_LAYOUT_CSS } = await import('../src/lib/banner.mjs');
+  const banner = src('components/chrome/Banner.astro');
+  assert.match(banner, /data-banner-hidden/);
+  assert.match(banner, /localStorage/);
+  // The close button only appears once the script that makes it work has run.
+  assert.match(banner, /<button[^>]*aria-label=\{t\('dismissAnnouncement'\)\}[^>]*hidden/);
+  // Room for the banner is reserved at build time by the site instance (a banner is known to exist then), not
+  // detected with :has(), which older browsers lack.
+  assert.match(BANNER_LAYOUT_CSS, /--sl-nav-height: ?calc\(var\(--site-header-height\) \+ var\(--site-banner-height\)\)/);
+  assert.match(BANNER_LAYOUT_CSS, /--site-banner-height: ?3\.5rem/);
+  assert.match(banner, /siteWide && <style is:inline set:html=\{BANNER_LAYOUT_CSS\}/);
+  assert.match(src('styles/theme.css'), /:root\[data-banner-hidden\] \{\s*--site-banner-height: 0rem/);
+  for (const css of [BANNER_LAYOUT_CSS, src('styles/theme.css'), banner.slice(banner.indexOf('<style>'))]) {
+    assert.doesNotMatch(css, /:has\([^)]*banner|:has\(> \.close/);
+  }
+  for (const file of ['components/layouts/BaseLayout.astro', 'overrides/Header.astro']) {
+    assert.match(src(file), /import Banner from '[^']*chrome\/Banner\.astro'/, file);
+    assert.match(src(file), /<Banner \{\.\.\.site\.banner\} siteWide \/>/, file);
+  }
+});
+
+test('banner: the head script cannot be broken out of by the key', async () => {
+  const { bannerScript } = await import('../src/lib/banner.mjs');
+  const script = bannerScript('a</script><script>alert(1)//');
+  assert.doesNotMatch(script, /<\/script/i);
+  assert.doesNotThrow(() => new Function(script));
+});
+
+test('banner: dismissing hides that banner; only the site banner uses html[data-banner-hidden]', async () => {
+  const { enhanceBanners } = await import('../src/lib/banner.mjs');
+  const make = (/** @type {string} */ key, /** @type {boolean} */ site) => {
+    /** @type {(() => void) | undefined} */
+    let onClick;
+    const button = { hidden: true, addEventListener: (/** @type {string} */ _, /** @type {() => void} */ f) => (onClick = f) };
+    return {
+      hidden: false,
+      dataset: { bannerKey: key },
+      hasAttribute: (/** @type {string} */ n) => n === 'data-site' && site,
+      querySelector: () => button,
+      button,
+      click: () => onClick?.(),
+    };
+  };
+  /** @type {Set<string>} */
+  const rootAttrs = new Set();
+  let focused = '';
+  const siteBanner = make('site-banner:s', true);
+  const own = make('site-banner:own', false);
+  const seen = make('site-banner:seen', false);
+  const doc = /** @type {any} */ ({
+    documentElement: { setAttribute: (/** @type {string} */ n) => rootAttrs.add(n) },
+    querySelectorAll: () => [siteBanner, own, seen],
+    querySelector: (/** @type {string} */ sel) => (sel.includes('skip-link') ? { focus: () => (focused = 'skip') } : null),
+  });
+  /** @type {Map<string, string>} */
+  const store = new Map([['site-banner:seen', '1']]);
+  const storage = { getItem: (/** @type {string} */ k) => store.get(k) ?? null, setItem: (/** @type {string} */ k, /** @type {string} */ v) => void store.set(k, v) };
+  enhanceBanners(doc, storage);
+  // A project's own banner dismissed earlier hides itself; the others get their close button.
+  assert.equal(seen.hidden, true);
+  assert.equal(siteBanner.button.hidden, false);
+  assert.equal(own.button.hidden, false);
+  own.click();
+  assert.equal(own.hidden, true);
+  assert.equal(siteBanner.hidden, false, 'another banner stays');
+  assert.equal(rootAttrs.size, 0, 'a project banner does not touch <html>');
+  assert.equal(store.get('site-banner:own'), '1');
+  assert.equal(focused, 'skip');
+  siteBanner.click();
+  assert.equal(siteBanner.hidden, true);
+  assert.ok(rootAttrs.has('data-banner-hidden'));
+  // Storage that throws: the banner still goes away.
+  const broken = make('site-banner:x', false);
+  const throwing = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
+  enhanceBanners(/** @type {any} */ ({ ...doc, querySelectorAll: () => [broken] }), throwing);
+  broken.click();
+  assert.equal(broken.hidden, true);
+});
+
+test('banner: storage key from the id or a hash of the text; the pre-paint script only when it can be dismissed', async () => {
+  const { bannerKey, bannerScript } = await import('../src/lib/banner.mjs');
+  assert.equal(bannerKey({ text: 'v1 is out', id: 'v1' }), 'site-banner:v1');
+  assert.match(bannerKey({ text: 'v1 is out' }), /^site-banner:[0-9a-f]{8}$/);
+  assert.equal(bannerKey({ text: 'v1 is out' }), bannerKey({ text: 'v1 is out' }));
+  assert.notEqual(bannerKey({ text: 'v1 is out' }), bannerKey({ text: 'v2 is out' }));
+  assert.doesNotThrow(() => new Function(bannerScript('site-banner:"x"')));
+  assert.match(bannerScript('k'), /try\s*\{[\s\S]*localStorage[\s\S]*\}\s*catch/);
+
+  const { starlightOptions } = await import('../src/starlight.mjs');
+  const base = { name: 'Lib', tagline: 't', url: 'https://lib.dev', repo: 'https://github.com/me/lib' };
+  const heads = (/** @type {any} */ extra) =>
+    /** @type {any} */ (starlightOptions(parseOptions({ ...base, ...extra }), { customCss: [] }, process.cwd())).head;
+  const none = heads({});
+  const on = heads({ banner: { text: 'v1 is out' } });
+  assert.equal(on.length, none.length + 1);
+  assert.deepEqual(on[2], { tag: 'script', content: bannerScript(bannerKey({ text: 'v1 is out' })) });
+  assert.equal(heads({ banner: { text: 'v1 is out', dismissible: false } }).length, none.length);
+});

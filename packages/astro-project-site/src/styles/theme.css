@@ -173,6 +173,14 @@
   --sl-nav-height: var(--site-header-height);
 }
 
+/* ── Site banner (the `banner` option, components/chrome/Banner.astro) ───────────────────────── */
+/* The room the site banner takes (its height in the docs header) is set by the banner itself, inline, at build time
+   (lib/banner.mjs BANNER_LAYOUT_CSS). Dismissed (html[data-banner-hidden], set before paint) it takes none: doubled
+   :root, to win over that inline style, which comes later in the page. */
+:root:root[data-banner-hidden] {
+  --site-banner-height: 0rem;
+}
+
 /* Boxes that scroll sideways get a tab stop (lib/scroll-regions.ts); show where focus is. */
 [data-scroll-region]:focus-visible {
   outline: 2px solid var(--site-focus);

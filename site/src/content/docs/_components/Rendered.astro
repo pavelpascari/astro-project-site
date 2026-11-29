@@ -13,11 +13,17 @@ interface Props {
   title?: string;
   lang?: string;
   caption?: string;
+  /** Shown after "Example" in the bar above the preview, e.g. where the sample content comes from. */
+  note?: string;
 }
-const { code, title = 'src/pages/example.astro', lang = 'astro', caption } = Astro.props;
+const { code, title = 'src/pages/example.astro', lang = 'astro', caption, note } = Astro.props;
 ---
 
 <figure class="rendered">
+  <p class="rendered__bar">
+    <span class="rendered__chip">Example</span>
+    {note && <span class="rendered__note">{note}</span>}
+  </p>
   <div class="rendered__preview not-content">
     <slot />
   </div>
@@ -29,11 +35,34 @@ const { code, title = 'src/pages/example.astro', lang = 'astro', caption } = Ast
   .rendered {
     margin: 1.5rem 0 0;
   }
-  .rendered__preview {
-    padding: 1rem 0;
+  /* A bar that says what the frame below is: rendered sample content, not part of this page. */
+  .rendered__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.625rem;
+    margin: 0;
+    padding: 0.5rem 0.875rem;
     border: 1px solid var(--sl-color-hairline);
     border-bottom: 0;
     border-radius: 0.5rem 0.5rem 0 0;
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+    line-height: 1.4;
+  }
+  .rendered__chip {
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 999px;
+    color: var(--sl-color-white);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .rendered__preview {
+    border: 1px solid var(--sl-color-hairline);
+    border-bottom: 0;
     background: var(--site-bg);
     color: var(--site-text);
     font-family: var(--site-font-body);
@@ -55,17 +84,24 @@ const { code, title = 'src/pages/example.astro', lang = 'astro', caption } = Ast
   }
 
   /* From astro-project-site's base.css (BaseLayout pages only), scoped to the preview. */
-  .rendered__preview :global(h1),
-  .rendered__preview :global(h2),
-  .rendered__preview :global(h3),
-  .rendered__preview :global(h4) {
+  /* A landing section is a full-width band with tall padding; in this frame it needs less. */
+  .rendered__preview :global(.landing-section) {
+    padding-block: 2.5rem;
+  }
+  /* The base rules below go through :where(), so they keep an element's specificity, as in base.css, and every
+     component's own margins and colours win. */
+  :global(:where(.rendered__preview) :is(h1, h2, h3, h4)) {
     font-family: var(--site-font-heading);
     line-height: 1.2;
     margin: 0 0 0.5em;
     text-wrap: balance;
   }
-  .rendered__preview :global(p) {
+  :global(:where(.rendered__preview) p) {
     margin: 0 0 1em;
+  }
+  /* As in base.css, with no specificity, so the components' own link colours win. */
+  :global(:where(.rendered__preview) a) {
+    color: var(--site-link);
   }
   .rendered__preview :global(.site-container) {
     width: 100%;

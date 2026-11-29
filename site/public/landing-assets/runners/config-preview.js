@@ -11,7 +11,7 @@
 export const KNOWN = [
   'name', 'tagline', 'url', 'repo', 'repoBranch', 'versionFrom', 'nav', 'externalDocs', 'docsOrder', 'mirrors',
   'install', 'favicon', 'ogImage', 'ogImageFor', 'theme', 'landing', 'gallery', 'blog', 'header', 'footer', 'labels',
-  'llms', 'linksValidator', 'customCss', 'head', 'components', 'starlight', 'markdown',
+  'llms', 'linksValidator', 'customCss', 'head', 'components', 'starlight', 'markdown', 'banner',
 ];
 export const COMPONENTS = ['Header', 'Footer', 'Hero', 'Landing', 'GalleryCard', 'Gallery', 'BlogIndex', 'BlogPost', 'BlogCard'];
 

@@ -4,17 +4,21 @@
 // whatever Starlight resolved (a `components.Search` override, or a plugin that replaces search) is what shows,
 // under Starlight's own rule for when search is shown. The mobile sidebar toggle is rendered by Starlight's
 // PageFrame next to the header and is untouched; the site nav joins that menu (MobileMenuFooter.astro).
+// The `banner` option shows above the bar, inside Starlight's fixed header (it makes the header taller).
 import config from 'virtual:starlight/user-config';
+import site from 'virtual:astro-project-site/config';
 import Search from 'virtual:starlight/components/Search';
 import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 import Header from 'virtual:astro-project-site/components/Header';
 import { themeOverrideCss } from '../lib/theme';
+import Banner from '../components/chrome/Banner.astro';
 
 const showSearch = config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
 const themeCss = themeOverrideCss();
 ---
 
 {themeCss && <style is:inline set:html={themeCss} />}
+{site.banner && <Banner {...site.banner} siteWide />}
 <Header menu={!Astro.locals.starlightRoute.hasSidebar} search="full">
   {showSearch && <Search slot="search" />}
   <ThemeSelect slot="theme" />

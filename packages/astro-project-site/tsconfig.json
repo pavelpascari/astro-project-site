@@ -1,6 +1,7 @@
 {
-  // `npm run check`: type-checks the package's TypeScript and JavaScript (JSDoc) sources. The .astro components are
-  // checked by `astro check` in site/ and starters/default/, which import them.
+  // `npm run check`: type-checks the package's TypeScript and JavaScript (JSDoc) sources. The landing components are
+  // checked by `astro check` with tsconfig.astro.json, the same run; the rest of the .astro components by
+  // `astro check` in site/ and starters/default/.
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
     "allowJs": true,

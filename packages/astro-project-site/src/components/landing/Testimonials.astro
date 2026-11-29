@@ -1,0 +1,168 @@
+---
+// Quotes from users: one large and centred (`single`), or cards in columns (`grid`).
+// Each quote is a <figure>: the <blockquote>, then a <figcaption> naming who said it, so the attribution is text.
+// The avatar is decorative (alt ""), because the name beside it already says who it is.
+import Section from './Section.astro';
+import { inlineMarkdown } from '../../lib/inline-md.mjs';
+import type { TestimonialItem } from '../../index';
+
+interface Props {
+  /** Anchor id. */
+  id?: string;
+  title?: string;
+  intro?: string;
+  /** Section background. */
+  tone?: 'plain' | 'surface';
+  /** `single`: one quote, large and centred (exactly one item). `grid`: cards in columns. */
+  variant?: 'single' | 'grid';
+  items: TestimonialItem[];
+}
+const { id, title, intro, tone, variant = 'grid', items } = Astro.props;
+const shown = variant === 'single' ? items.slice(0, 1) : items;
+---
+
+<Section id={id} title={title} intro={intro} tone={tone} class={`testimonials-section testimonials-section--${variant}`}>
+  <ul class:list={['testimonials', `testimonials--${variant}`]} role="list">
+    {
+      shown.map((item) => (
+        <li>
+          <figure class="quote">
+            <blockquote set:html={inlineMarkdown(item.quote)} />
+            <figcaption>
+              {item.avatar && (
+                <img class="avatar" src={item.avatar} alt="" width="48" height="48" loading="lazy" decoding="async" />
+              )}
+              <span class="who">
+                <span class="name">{item.href ? <a href={item.href}>{item.name}</a> : item.name}</span>
+                {item.role && <span class="role">{item.role}</span>}
+              </span>
+            </figcaption>
+          </figure>
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style>
+  /* Layout follows the section's own width (a container), not the viewport's, so the section also fits a narrow column. */
+  :global(.testimonials-section) {
+    container-type: inline-size;
+  }
+  :global(.testimonials-section--single .section-header) {
+    margin-inline: auto;
+    text-align: center;
+  }
+  .testimonials {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .quote {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--site-space) * 1.25);
+    height: 100%;
+    margin: 0;
+  }
+  blockquote {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--site-text);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block-start: auto;
+    min-width: 0;
+  }
+  .avatar {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--site-border);
+  }
+  .who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.35;
+  }
+  .name {
+    font-weight: 650;
+    color: var(--site-text);
+  }
+  .name a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--site-text) 35%, transparent);
+    text-underline-offset: 0.2em;
+  }
+  .name a:hover {
+    color: var(--site-link);
+    text-decoration-color: currentColor;
+  }
+  .role {
+    color: var(--site-muted);
+    font-size: 0.9375rem;
+  }
+
+  .testimonials--grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--site-space);
+  }
+  /* Two columns; an odd last card takes the full row rather than leaving a hole beside it. */
+  @container (min-width: 40rem) {
+    .testimonials--grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .testimonials--grid > li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+  @container (min-width: 60rem) {
+    .testimonials--grid {
+      grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    }
+    .testimonials--grid > li:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+  .testimonials--grid .quote {
+    padding: calc(var(--site-space) * 1.5);
+    border: 1px solid var(--site-border);
+    border-radius: var(--site-radius);
+    background: var(--site-surface);
+  }
+  /* On a tinted band the cards take the page colour, as feature cards do. */
+  :global(.tone-surface) .testimonials--grid .quote {
+    background: var(--site-bg);
+  }
+
+  .testimonials--single {
+    max-width: 48rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .testimonials--single blockquote {
+    font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.625rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.45;
+  }
+  .testimonials--single figcaption {
+    justify-content: center;
+    text-align: start;
+  }
+  .testimonials--single .avatar {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+</style>

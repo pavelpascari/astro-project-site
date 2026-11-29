@@ -9,6 +9,7 @@ export { default as BaseLayout } from './layouts/BaseLayout.astro';
 export { default as SiteHead } from './chrome/SiteHead.astro';
 export { default as SiteHeader } from './chrome/SiteHeader.astro';
 export { default as SiteFooter } from './chrome/SiteFooter.astro';
+export { default as Banner } from './chrome/Banner.astro';
 export { default as ThemeSelect } from './chrome/ThemeSelect.astro';
 
 // Landing page sections
@@ -20,6 +21,12 @@ export { default as Steps } from './landing/Steps.astro';
 export { default as GalleryStrip } from './landing/GalleryStrip.astro';
 export { default as CallToAction } from './landing/CallToAction.astro';
 export { default as InstallCommand } from './landing/InstallCommand.astro';
+export { default as Logos } from './landing/Logos.astro';
+export { default as Stats } from './landing/Stats.astro';
+export { default as Testimonials } from './landing/Testimonials.astro';
+export { default as Faq } from './landing/Faq.astro';
+export { default as Bento } from './landing/Bento.astro';
+export { default as Showcase } from './landing/Showcase.astro';
 
 // Docs
 export { default as ChildCards } from './docs/ChildCards.astro';
@@ -55,6 +62,13 @@ export type {
   LinkAction,
   Feature,
   Step,
+  LogoItem,
+  StatItem,
+  TestimonialItem,
+  FaqItem,
+  BentoItem,
+  BentoMedia,
+  ShowcaseItem,
   BlogEntry,
   BlogPostData,
   BlogAuthor,

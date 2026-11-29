@@ -6,13 +6,17 @@ import Section from './Section.astro';
 import { galleryHref, t } from '../../lib/labels';
 
 interface Props {
+  /** Anchor id. */
+  id?: string;
   title?: string;
   intro?: string;
   limit?: number;
   /** Only items of these kinds. */
   kinds?: string[];
+  /** Section background. */
+  tone?: 'plain' | 'surface';
 }
-const { title = t('gallery'), intro, limit = 3, kinds } = Astro.props;
+const { id = 'gallery', title = t('gallery'), intro, limit = 3, kinds, tone = 'surface' } = Astro.props;
 const href = galleryHref();
 const all = await galleryItems();
 const items = all.filter((item) => !kinds || kinds.includes(item.data.kind)).slice(0, limit);
@@ -20,7 +24,7 @@ const items = all.filter((item) => !kinds || kinds.includes(item.data.kind)).sli
 
 {
   items.length > 0 && href && (
-    <Section id="gallery" title={title} intro={intro} tone="surface">
+    <Section id={id} title={title} intro={intro} tone={tone}>
       <GalleryGrid items={items} />
       <p class="more">
         <a href={href}>

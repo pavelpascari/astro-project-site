@@ -1,0 +1,240 @@
+---
+// The `banner` option: a short notice above the header on every page. BaseLayout renders it as a plain block above
+// the sticky bar; on docs pages (overrides/Header.astro) it sits at the top of Starlight's fixed header, which
+// the site banner makes taller by `--site-banner-height` with a build-time inline style (lib/banner.mjs).
+//
+// The bar has a fixed height (so the docs header can reserve it before anything is measured): one line on wide
+// screens, two on phones, clamped. The clamp is visual only; the full text stays in the page, and the link after
+// it is never clamped away.
+//
+// Dismissing: the close button is `hidden` until the script below runs, so without JS the banner simply shows.
+// A dismissal is stored in localStorage (key: lib/banner.mjs), and a pre-paint script in the <head> sets
+// <html data-banner-hidden> on the next visit, so a dismissed banner never flashes. A new text gets a new key.
+// That is the site banner (`siteWide`); a banner a project renders itself hides itself when the script runs.
+import { inlineMarkdown } from '../../lib/inline-md.mjs';
+import { BANNER_LAYOUT_CSS, bannerKey } from '../../lib/banner.mjs';
+import { t } from '../../lib/labels';
+
+interface Props {
+  /** Inline Markdown (code, links, `**strong**`, `*em*`). */
+  text: string;
+  /** A link shown after the text. */
+  href?: string;
+  /** Text of that link. Default: the `learnMore` label ("Learn more"). */
+  linkLabel?: string;
+  /** `subtle` (default): a quiet bar; `brand`: the accent colour. */
+  variant?: 'subtle' | 'brand';
+  /** Key under which a dismissal is remembered. Default: derived from `text`. */
+  id?: string;
+  /** Show a close button. Default `true`. */
+  dismissible?: boolean;
+  /**
+   * The site's own banner (the `banner` option; BaseLayout and the docs header set this). It reserves room in the
+   * docs header and is the one the pre-paint script hides. Leave it off for a banner of your own.
+   */
+  siteWide?: boolean;
+}
+
+const { text, href, linkLabel = t('learnMore'), variant = 'subtle', id, dismissible = true, siteWide = false } = Astro.props;
+const key = bannerKey({ text, id });
+---
+
+{siteWide && <style is:inline set:html={BANNER_LAYOUT_CSS} />}
+<div
+  class="site-banner"
+  role="region"
+  aria-label={t('announcement')}
+  data-variant={variant}
+  data-banner-key={dismissible ? key : undefined}
+  data-site={siteWide ? '' : undefined}
+  data-dismissible={dismissible ? '' : undefined}
+  data-pagefind-ignore
+>
+  <p class="message">
+    <span class="text" set:html={inlineMarkdown(text)} />
+    {
+      href && (
+        <a class="link" href={href}>
+          {linkLabel}
+          <span class="arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+      )
+    }
+  </p>
+  {
+    dismissible && (
+      <button type="button" class="close" aria-label={t('dismissAnnouncement')} hidden>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" fill="none" />
+        </svg>
+      </button>
+    )
+  }
+</div>
+
+<script>
+  import { enhanceBanners } from '../../lib/banner.mjs';
+  let storage: Storage | undefined;
+  try {
+    storage = localStorage;
+  } catch {
+    // Storage blocked: banners still close, for this page view.
+  }
+  enhanceBanners(document, storage);
+</script>
+
+<style>
+  .site-banner {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.5rem;
+    padding-inline: 1rem;
+    border-bottom: 1px solid var(--site-border);
+    background: var(--site-accent-soft);
+    color: var(--site-text);
+    font-family: var(--site-font-body);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  .site-banner[data-variant='brand'] {
+    border-bottom-color: transparent;
+    background: var(--site-accent);
+    color: var(--site-on-accent);
+  }
+  /* Room for the close button, kept on both sides on wide screens so the message stays centred. */
+  .site-banner[data-dismissible] {
+    padding-inline-end: 3.25rem;
+  }
+  @media (min-width: 40rem) {
+    .site-banner[data-dismissible] {
+      padding-inline-start: 3.25rem;
+    }
+  }
+  /* Dismissed: the site banner by the pre-paint script (on <html>), any banner by its own close button. */
+  :global(html[data-banner-hidden]) .site-banner[data-site],
+  .site-banner[hidden] {
+    display: none;
+  }
+
+  /* Docs pages: at the top of Starlight's fixed header, edge to edge; the header's top padding (BANNER_LAYOUT_CSS)
+     makes room. */
+  :global(.header) > .site-banner {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+  }
+
+  .message {
+    display: flex;
+    align-items: center;
+    gap: 0 0.75rem;
+    min-width: 0;
+    margin: 0;
+  }
+  /* One line on wide screens, two on phones; the clamp is visual only. */
+  .text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 39.99rem) {
+    .site-banner {
+      height: 3.5rem;
+    }
+    .text {
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+  }
+  .text :global(code) {
+    font-family: var(--site-font-mono);
+    font-size: 0.9em;
+  }
+  .text :global(a),
+  .link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .site-banner[data-variant='subtle'] .text :global(a),
+  .site-banner[data-variant='subtle'] .link {
+    color: var(--site-link);
+  }
+  .link {
+    flex: none;
+    font-weight: 600;
+  }
+  .arrow {
+    margin-inline-start: 0.25em;
+  }
+  :global([dir='rtl']) .arrow {
+    display: inline-block;
+    scale: -1 1;
+  }
+
+  .close {
+    position: absolute;
+    inset-inline-end: 0.5rem;
+    inset-block: 0;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-block: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--site-radius-sm);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .close[hidden] {
+    display: none;
+  }
+  .close:hover {
+    background: color-mix(in oklab, currentColor 12%, transparent);
+  }
+  /* A bigger target on touch, as tall as the bar allows. Sized from this banner's own box (the percentage is of
+     .site-banner, its containing block), not --site-banner-height, which is the site banner's and becomes 0 once
+     that one is dismissed. */
+  @media (pointer: coarse) {
+    .close {
+      width: 2.75rem;
+      height: min(2.75rem, 100%);
+    }
+  }
+
+  .text :global(a):focus-visible,
+  .link:focus-visible,
+  .close:focus-visible {
+    outline: 2px solid var(--site-focus);
+    outline-offset: 1px;
+    border-radius: 2px;
+  }
+  /* On the accent bar the focus colour would vanish: use the text colour. */
+  .site-banner[data-variant='brand'] :is(.text :global(a), .link, .close):focus-visible {
+    outline-color: currentColor;
+  }
+
+  @media (prefers-contrast: more) {
+    .site-banner {
+      border-bottom-color: currentColor;
+    }
+    .site-banner[data-variant='subtle'] {
+      background: var(--site-bg);
+    }
+    .text :global(a),
+    .link {
+      text-decoration-thickness: 2px;
+    }
+  }
+</style>

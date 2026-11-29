@@ -1,0 +1,14 @@
+---
+// Landing.astro's `steps` entry: the numbered steps inside a Section. Internal (not exported): a custom landing
+// composes <Section> and <Steps> itself.
+import Section from './Section.astro';
+import Steps from './Steps.astro';
+import type { StepsSection } from '../../index';
+
+type Props = Omit<StepsSection, 'type'>;
+const { id, title, intro, tone, items } = Astro.props;
+---
+
+<Section id={id} title={title} intro={intro} tone={tone}>
+  <Steps items={items} />
+</Section>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 40" fill="currentColor" role="img" aria-label="orbitdb-lite">
+  <circle cx="17" cy="20" r="5"/>
+  <ellipse cx="17" cy="20" rx="13" ry="6.5" fill="none" stroke="currentColor" stroke-width="2.25" transform="rotate(-24 17 20)"/>
+  <circle cx="28.5" cy="13.5" r="2.4"/>
+  <text x="38" y="26" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="650" letter-spacing="-0.3">orbitdb-lite</text>
+</svg>

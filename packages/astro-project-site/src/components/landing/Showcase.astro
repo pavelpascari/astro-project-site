@@ -1,0 +1,172 @@
+---
+// Sites or projects built with it: cards with a screenshot, a small label, the title (a link), a line on what it
+// shows and a link. `image` is a path or URL (an <img>), or, from code, an imported image, which is optimised
+// with <Image>. The screenshot shows above the title but follows it in the markup, so the card reads title first.
+import '../../styles/components.css';
+import Section from './Section.astro';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { inlineMarkdown } from '../../lib/inline-md.mjs';
+import type { ShowcaseItem } from '../../index';
+import { t } from '../../lib/labels';
+
+interface Props {
+  /** Anchor id. */
+  id?: string;
+  title?: string;
+  intro?: string;
+  /** Section background. */
+  tone?: 'plain' | 'surface';
+  variant?: 'cards';
+  /** As in config; from code, `image` may also be an imported image. `linkLabel` defaults to the `visit` label ("Visit <host>"). */
+  items: (Omit<ShowcaseItem, 'image'> & { image?: string | ImageMetadata })[];
+}
+const { id, title, intro, tone, items } = Astro.props;
+
+/** The `visit` label ("Visit pixel-studio.sh") with the host of an absolute URL, or the title for a path on this site. */
+function defaultLinkLabel(href: string, title: string) {
+  let name = title;
+  try {
+    name = new URL(href).host.replace(/^www\./, '');
+  } catch {}
+  return t('visit', { name });
+}
+const sizes = '(min-width: 64rem) 31vw, (min-width: 44rem) 50vw, 100vw';
+---
+
+<Section id={id} title={title} intro={intro} tone={tone} class="showcase-section">
+  <ul class="showcase" role="list">
+    {
+      items.map((item) => (
+        <li class="item">
+          {item.label && <p class="label">{item.label}</p>}
+          <h3>
+            <a href={item.href}>{item.title}</a>
+          </h3>
+          {item.image &&
+            (typeof item.image === 'string' ? (
+              <img class="shot" src={item.image} alt={item.alt ?? ''} loading="lazy" decoding="async" />
+            ) : (
+              <Image class="shot" src={item.image} alt={item.alt ?? ''} widths={[480, 800]} sizes={sizes} />
+            ))}
+          <p class="body" set:html={inlineMarkdown(item.body)} />
+          <p class="link">
+            <a href={item.href}>
+              {item.linkLabel ?? defaultLinkLabel(item.href, item.title)} <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style>
+  /* Layout follows the section's own width (a container), not the viewport's, so the section also fits a narrow column. */
+  :global(.showcase-section) {
+    container-type: inline-size;
+  }
+  .showcase {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem 2rem;
+  }
+  @container (min-width: 60rem) {
+    .showcase {
+      grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+    }
+  }
+  .item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  /* On screen: label, screenshot, title, body, link. */
+  .label,
+  .shot {
+    order: -1;
+  }
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+    margin-bottom: 1.1rem;
+    border: 1px solid var(--site-border);
+    border-radius: var(--site-radius);
+    box-shadow: var(--site-shadow);
+    background: var(--site-surface);
+  }
+  .label {
+    margin: 0 0 0.6rem;
+    font: 600 0.75rem / 1.2 var(--site-font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--site-link);
+    overflow-wrap: anywhere;
+  }
+  h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.25rem;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+  }
+  h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  h3 a:hover {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--site-text) 40%, transparent);
+    text-underline-offset: 0.2em;
+  }
+  .body {
+    margin: 0 0 0.5rem;
+    color: var(--site-muted);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .link {
+    margin: auto 0 0;
+    font-weight: 600;
+  }
+  /* Too narrow for cards side by side, wide enough for one per row with the screenshot beside the text. */
+  @container (min-width: 36rem) and (max-width: 59.99rem) {
+    .showcase {
+      gap: 2rem;
+    }
+    .item {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-rows: auto auto auto 1fr;
+      align-content: start;
+      column-gap: 1.5rem;
+    }
+    .shot {
+      grid-column: 1;
+      grid-row: 1 / -1;
+      margin-bottom: 0;
+    }
+    .label,
+    h3,
+    .body,
+    .link {
+      grid-column: 2;
+    }
+    .link {
+      margin: 0;
+    }
+  }
+  .link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 2.75rem;
+    overflow-wrap: anywhere;
+  }
+</style>

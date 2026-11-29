@@ -13,9 +13,11 @@ import site from 'virtual:astro-project-site/config';
 import Footer from 'virtual:astro-project-site/components/Footer';
 import Header from 'virtual:astro-project-site/components/Header';
 import { Search, showSearch } from 'virtual:astro-project-site/starlight';
+import Banner from '../chrome/Banner.astro';
 import SiteHead from '../chrome/SiteHead.astro';
 import ThemeSelect from '../chrome/ThemeSelect.astro';
 import { t } from '../../lib/labels';
+import { bannerHeadScript } from '../../lib/banner.mjs';
 
 interface Props {
   title?: string;
@@ -29,15 +31,18 @@ interface Props {
   canonical?: string;
 }
 const props = Astro.props;
+const bannerPrePaint = bannerHeadScript(site.banner);
 ---
 
 <!doctype html>
 <html lang={site.lang} dir={site.dir} data-site-page>
   <head>
     <SiteHead {...props}><slot name="head" /></SiteHead>
+    {bannerPrePaint && <script is:inline set:html={bannerPrePaint} />}
   </head>
   <body>
     <a class="skip-link" href="#main">{t('skipToContent')}</a>
+    {site.banner && <Banner {...site.banner} siteWide />}
     <header class="site-bar">
       <div class="site-bar-inner">
         <Header search={site.header.search}>
