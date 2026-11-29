@@ -1,6 +1,7 @@
 ---
 // Wraps a <Live> example so the page shows its result first and its code on request: a button reveals the code
 // (and the Reset bar) in place. Without JavaScript the element is never defined, so the code simply stays visible.
+// Around anything else, mark the part to hide with class="code-toggle-code" (and give it an id).
 interface Props {
   /** Button text while the code is hidden. */
   show: string;
@@ -19,7 +20,7 @@ const { show, hide } = Astro.props;
   class CodeToggle extends HTMLElement {
     connectedCallback() {
       const button = this.querySelector<HTMLButtonElement>(':scope > .code-toggle-btn')!;
-      const code = this.querySelector<HTMLElement>('.live-ex__code');
+      const code = this.querySelector<HTMLElement>('.live-ex__code, .code-toggle-code');
       if (code) {
         code.id ||= `${this.querySelector('live-example')?.id ?? 'live'}-code`;
         button.setAttribute('aria-controls', code.id);

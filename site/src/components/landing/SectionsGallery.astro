@@ -1,0 +1,122 @@
+---
+// "Sections you can add": one tab per landing section type, each showing the package component rendered from a
+// sample in samples.ts, with that sample's config under it (on request, in a <CodeToggle>). The landing sections
+// guide renders every variant; this shows one per type, the one that shows it best.
+//
+// The samples are printed and rendered without their `title`: the components would render it as an <h2>, under
+// this section's own <h2>. Without a title or intro a component renders no header at all, so each panel's heading
+// is the <h3> below.
+//
+// <section-tabs> is the only script here. Without it every panel shows, stacked under its <h3>, and the tab buttons
+// stay hidden; once defined it shows the tablist, keeps one panel visible and hides the <h3>s visually (the tab
+// labels each panel).
+import { Code } from 'astro:components';
+import { Bento, Faq, Logos, Section, Showcase, Stats, Testimonials } from 'astro-project-site/components';
+import CodeToggle from './CodeToggle.astro';
+import { asProps, bento, faq, logos, showcase, stats, testimonials, toJs } from './samples';
+
+/** A sample without its title (see above). */
+const untitled = <T extends { title?: string }>({ title: _, ...rest }: T): Omit<T, 'title'> => rest;
+
+const tabs = [
+  { id: 'stats', label: 'Stats', entry: untitled(stats.cards), Component: Stats },
+  { id: 'logos', label: 'Logos', entry: untitled({ ...logos.row, link: logos.grid.link }), Component: Logos },
+  { id: 'testimonials', label: 'Testimonials', entry: untitled(testimonials.grid), Component: Testimonials },
+  { id: 'bento', label: 'Bento', entry: untitled(bento['three-column']), Component: Bento },
+  { id: 'faq', label: 'FAQ', entry: untitled(faq.accordion), Component: Faq },
+  { id: 'showcase', label: 'Showcase', entry: untitled(showcase.cards), Component: Showcase },
+];
+const codeThemes = { light: 'github-light-default', dark: 'github-dark-default' } as const;
+---
+
+<Section
+  id="sections"
+  title="Sections you can add"
+  intro="Each is one entry in landing.sections. Here is one of each type, with the config that renders it."
+>
+  <section-tabs class="lp-tabs">
+    <div class="lp-tabs-list" role="tablist" aria-label="Section types" hidden>
+      {
+        tabs.map((t, i) => (
+          <button
+            type="button"
+            class="lp-tab"
+            role="tab"
+            id={`sections-tab-${t.id}`}
+            aria-controls={`sections-${t.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            {t.label}
+          </button>
+        ))
+      }
+    </div>
+    {
+      tabs.map(({ id, label, entry, Component }) => (
+        <div class="lp-tabs-panel" id={`sections-${id}`}>
+          <h3 class="lp-tabs-heading">{label}</h3>
+          <div class="lp-tabs-stage">
+            {/* Each entry matches its own Component; the union of the six can't be checked against one. */}
+            <Component {...(asProps(entry) as any)} />
+          </div>
+          <CodeToggle show="Show the config" hide="Hide the config">
+            <div class="code-toggle-code" id={`sections-${id}-config`}>
+              <Code code={toJs(entry)} lang="js" themes={codeThemes} defaultColor={false} />
+            </div>
+          </CodeToggle>
+        </div>
+      ))
+    }
+  </section-tabs>
+  <p class="lp-more">
+    <a href="/docs/guides/landing-sections/">Every variant <span aria-hidden="true">→</span></a>
+  </p>
+</Section>
+
+<script>
+  // Tabs with automatic activation: Left/Right move to the previous/next tab (mirrored right to left), Home/End
+  // to the first/last; only the selected tab is in the Tab order, and Tab from it goes into its panel.
+  class SectionTabs extends HTMLElement {
+    connectedCallback() {
+      const list = this.querySelector<HTMLElement>(':scope > [role="tablist"]')!;
+      const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')!)!);
+      panels.forEach((panel, i) => {
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', tabs[i].id);
+        panel.tabIndex = 0;
+      });
+      const select = (index: number, focus: boolean) => {
+        tabs.forEach((tab, i) => {
+          tab.setAttribute('aria-selected', String(i === index));
+          tab.tabIndex = i === index ? 0 : -1;
+          panels[i].hidden = i !== index;
+        });
+        if (focus) tabs[index].focus();
+      };
+      list.addEventListener('click', (event) => {
+        const index = tabs.indexOf((event.target as Element).closest<HTMLButtonElement>('[role="tab"]')!);
+        if (index >= 0) select(index, false);
+      });
+      list.addEventListener('keydown', (event) => {
+        const index = tabs.indexOf(event.target as HTMLButtonElement);
+        if (index < 0) return;
+        const step = getComputedStyle(this).direction === 'rtl' ? -1 : 1;
+        const last = tabs.length - 1;
+        const next = {
+          ArrowRight: index + step,
+          ArrowLeft: index - step,
+          Home: 0,
+          End: last,
+        }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        select((next + tabs.length) % tabs.length, true);
+      });
+      select(Math.max(0, tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true')), false);
+      list.hidden = false;
+    }
+  }
+  if (!customElements.get('section-tabs')) customElements.define('section-tabs', SectionTabs);
+</script>

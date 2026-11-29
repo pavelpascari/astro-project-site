@@ -1,13 +1,14 @@
 ---
 // The body of astro-project-site's own landing page (src/pages/index.astro renders it inside the package's
-// BaseLayout). It uses the package's public components (Live, Section, InstallCommand, CallToAction) plus a few
-// site-local ones in this folder. Every demo on it is a <Live> example.
+// BaseLayout). It uses the package's public components (Live, Section, Showcase, Faq, InstallCommand,
+// CallToAction) plus a few site-local ones in this folder. Every demo on it is a <Live> example.
 //
 // Order: the promise and a small live config; sites built with it; the three reasons to install it (your docs
-// folder, one coherent site, updates through npm), each with its own section; the rest in a compact list; the
-// adoption path; questions; the final call to action.
+// folder, one coherent site, updates through npm), each with its own section, and after the second a gallery of
+// the landing sections a site can add; the rest in a compact list; the adoption path; questions; the final call
+// to action.
 import config from 'astro-project-site/config';
-import { CallToAction, InstallCommand, Live, Section } from 'astro-project-site/components';
+import { CallToAction, Faq, InstallCommand, Live, Section, Showcase } from 'astro-project-site/components';
 import configSource from '../../../astro.config.mjs?raw';
 import docsConfig from '../../../docs.config.mjs';
 import Kit from './Kit.astro';
@@ -16,9 +17,11 @@ import { STARTER_URL } from '../../lib/starter';
 import ThemePlayground from './ThemePlayground.astro';
 import Flow from './Flow.astro';
 import Compare from './Compare.astro';
-import Examples from './Examples.astro';
-import Faq from './Faq.astro';
+import SectionsGallery from './SectionsGallery.astro';
 import CodeToggle from './CodeToggle.astro';
+import starterShot from '../../assets/examples/starter.jpg';
+import selfShot from '../../assets/examples/this-site.jpg';
+import pixelStudioShot from '../../assets/examples/pixel-studio.jpg';
 import '../../styles/landing.css';
 
 // The hero's first config: complete, and short enough to read at a glance. The three lines worth changing are
@@ -65,6 +68,81 @@ const sections = [
   ['one-site', 'One site'],
   ['updates', 'Updates'],
   ['start', 'Get started'],
+];
+// "Built with it": sites made with astro-project-site, each with the one thing it shows. To add a site, add an
+// entry and a 1440×900 screenshot of its first screen to src/assets/examples/.
+const examples = [
+  {
+    label: 'Starting point',
+    title: 'The default starter',
+    body: 'The unmodified starter that `init` creates, ready for your name, docs and theme: a landing page from config, docs, a gallery and a mounted docs folder.',
+    href: STARTER_URL,
+    linkLabel: 'Open the starter',
+    image: starterShot,
+    alt: 'The starter’s landing page: a centred title, “My Project”, a tagline and two buttons.',
+  },
+  {
+    label: 'Customised',
+    title: 'This website',
+    body: 'The same integration with its own landing page, brand stylesheet, blog and live demos. The docs are still Starlight, themed by the same tokens.',
+    href: '/docs/',
+    linkLabel: 'Browse its docs',
+    image: selfShot,
+    alt: 'This site’s landing page: a large headline, two buttons and an editable config next to the site it builds.',
+  },
+  {
+    label: 'A real project',
+    title: 'Pixel Studio',
+    body: 'A pixel-art character engine with a different identity: its own homepage with characters that play on the page, plus docs, blog and changelog.',
+    href: 'https://pixel-studio.sh',
+    linkLabel: 'Visit pixel-studio.sh',
+    image: pixelStudioShot,
+    alt: 'Pixel Studio’s homepage: “Characters that live on your page”, with a pixel goose standing on a card.',
+  },
+];
+
+// The questions that decide whether someone tries the command. Each answer is short and links to the page with
+// the details; keep them in step with those pages (existing-repo, deploying, upgrading, the docs overview).
+const faqs = [
+  {
+    question: 'Do I need to move my documentation?',
+    answer:
+      "No. Point `externalDocs` at the folder you already have, for example `{ dir: '../docs', route: 'reference', label: 'Reference' }`. The files stay where they are and keep reading well on GitHub; the site gives them a sidebar, search and working links.",
+    link: { label: 'Mounting your docs', href: '/docs/guides/docs/' },
+  },
+  {
+    question: 'Can I add it to my existing repository?',
+    answer:
+      'Yes. The usual setup is a new Astro project in a folder next to your code, such as `website/`, created with `init website`. It mounts `../docs` and serves your demos from where they are. The documented setup is a site of its own, rather than one added to an Astro app you already run.',
+    link: { label: 'Add it to an existing repo', href: '/docs/existing-repo/' },
+  },
+  {
+    question: 'Is Cloudflare required?',
+    answer:
+      'No. A build is static files in `dist/`, which any static host can serve. The starter comes set up for Cloudflare Workers: `npm run deploy` from your machine, and, if you opt in with `init --ci`, a GitHub workflow with a preview per pull request.',
+    link: { label: 'Deploying', href: '/docs/guides/deploying/' },
+  },
+  {
+    question: 'How does this relate to Starlight?',
+    answer:
+      'The docs are Starlight, configured for you. The integration adds what a project site needs around them: the landing page, mounted docs folders, live examples, a gallery, a blog, mirrored demos and `llms.txt`, under one theme. Anything else goes straight to Starlight through the `starlight` option, so its plugins and components work as documented.',
+    link: { label: 'Overview', href: '/docs/' },
+  },
+  {
+    question: 'What changes when I update?',
+    answer:
+      'Read the changelog, then run `npm install astro-project-site@beta` (`@latest` once 1.0 is out). That updates the integration: layouts, docs pipeline, components, checks. The files `init` copied (config, `wrangler.jsonc`, CI) are yours and never change by themselves. If you use CI, move its workflow pin to the same release.',
+    link: { label: 'Upgrading', href: '/docs/guides/upgrading/' },
+  },
+  {
+    question: 'What should I expect during the beta?',
+    answer:
+      'Releases are on npm under the `beta` tag. Before 1.0 a minor version may change options; the changelog says how, and the options check names any option that no longer fits, so the build tells you what to fix. It needs Node 22.23.4+ (or 24), Astro 7.4.7+ and Starlight 0.43+.',
+    link: {
+      label: 'Changelog',
+      href: 'https://github.com/pavelpascari/astro-project-site/blob/main/packages/astro-project-site/CHANGELOG.md',
+    },
+  },
 ];
 const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).padStart(2, '0');
 ---
@@ -134,16 +212,20 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
     </div>
   </section>
 
-  <Section
-    id="examples"
-    title="Built with it"
-    intro="Where you start, and how far it goes. Each of these is one installed integration with different content and styling."
-  >
-    <Examples />
-    <p class="lp-more">
-      <a href="/gallery/">See every part of this site running in the gallery <span aria-hidden="true">→</span></a>
-    </p>
-  </Section>
+  <!-- Showcase takes no children, so the gallery link follows it, with the section's bottom padding. -->
+  <div class="lp-examples">
+    <Showcase
+      id="examples"
+      title="Built with it"
+      intro="Where you start, and how far it goes. Each of these is one installed integration with different content and styling."
+      items={examples}
+    />
+    <div class="site-container">
+      <p class="lp-more">
+        <a href="/gallery/">See every part of this site running in the gallery <span aria-hidden="true">→</span></a>
+      </p>
+    </div>
+  </div>
 
   <section class="lp-why" aria-labelledby="why-title">
     <div class="site-container">
@@ -214,6 +296,8 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
     </div>
   </Section>
 
+  <SectionsGallery />
+
   <Section
     id="updates"
     tone="surface"
@@ -252,9 +336,7 @@ const num = (id: string) => String(sections.findIndex(([s]) => s === id) + 1).pa
     <Flow />
   </Section>
 
-  <Section id="faq" title="Before you try it">
-    <Faq />
-  </Section>
+  <Faq id="faq" title="Before you try it" items={faqs} />
 
   <CallToAction
     title="Give your project a site"

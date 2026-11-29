@@ -203,7 +203,7 @@
 code-toggle {
   display: block;
 }
-code-toggle:defined:not([data-open]) :is(.live-ex__code, .live-ex__bar, .live-ex__caption) {
+code-toggle:defined:not([data-open]) :is(.live-ex__code, .live-ex__bar, .live-ex__caption, .code-toggle-code) {
   display: none;
 }
 code-toggle:defined:not([data-open]) live-example.live-ex--side .live-ex__figure {
@@ -216,6 +216,10 @@ code-toggle:defined:not([data-open]) .live-ex__preview {
 .code-toggle-btn {
   margin-top: 0.75rem;
   min-height: 2.75rem;
+}
+/* .site-btn's display would otherwise beat [hidden], showing a button that does nothing without JS. */
+.code-toggle-btn[hidden] {
+  display: none;
 }
 /* Dark: code panels on the site's own code background instead of the syntax theme's. */
 :root[data-theme='dark'] .lp .live-ex .expressive-code {
@@ -266,58 +270,21 @@ code-toggle:defined:not([data-open]) .live-ex__preview {
   min-height: 2.75rem;
 }
 
-/* ── Built with it ─────────────────────────────────────────────────────────── */
+/* ── Built with it (the package's Showcase, then a link to the gallery) ────────── */
 
-.ex {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  gap: 2.5rem 2rem;
+.lp .lp-examples > .landing-section {
+  padding-block-end: 0;
 }
-.ex-item {
-  display: flex;
-  flex-direction: column;
+.lp-examples > .site-container {
+  padding-block-end: calc(var(--site-space) * 4);
 }
-.ex-shot {
-  order: -1;
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  object-position: top;
-  margin-bottom: 1.1rem;
-  border: 1px solid var(--site-border);
-  border-radius: var(--site-radius);
-  box-shadow: var(--site-shadow);
+@media (max-width: 50rem) {
+  .lp-examples > .site-container {
+    padding-block-end: calc(var(--site-space) * 2.5);
+  }
 }
-.ex-label {
-  order: -1;
-  margin: 0 0 0.6rem;
-  font: var(--lp-mono-label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--site-link);
-}
-.ex-item h3 {
-  margin: 0 0 0.4rem;
-  font-size: 1.25rem;
-  letter-spacing: -0.015em;
-}
-.ex-body {
-  margin: 0 0 0.5rem;
-  color: var(--site-muted);
-  line-height: 1.55;
-}
-.ex-link {
-  margin: auto 0 0;
-  font-weight: 600;
-}
-.ex-link a,
 .lp-why-list a,
-.faq-a a,
+.lp .faq-section .more a,
 .flow-link a,
 .kit-item a {
   display: inline-flex;
@@ -409,50 +376,80 @@ code-toggle:defined:not([data-open]) .live-ex__preview {
   line-height: 1.55;
 }
 
-/* ── FAQ ──────────────────────────────────────────────────────────────────────── */
+/* ── Sections you can add (SectionsGallery.astro) ──────────────────────────────── */
 
-.faq {
-  max-width: 50rem;
-  border-bottom: 1px solid var(--site-border);
+.lp-tabs {
+  display: block;
 }
-.faq-item {
-  border-top: 1px solid var(--site-border);
-}
-.faq-item summary {
+.lp-tabs-list {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 3.5rem;
-  padding-block: 0.5rem;
-  font-size: 1.125rem;
-  font-weight: 650;
-  cursor: pointer;
-  list-style: none;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
 }
-.faq-item summary::-webkit-details-marker {
+.lp-tabs-list[hidden] {
   display: none;
 }
-.faq-item summary::after {
-  content: '+';
-  flex: none;
-  font: 400 1.5rem/1 var(--site-font-mono);
-  color: var(--site-link);
+.lp-tab {
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--site-border);
+  border-radius: 999px;
+  background: var(--site-bg);
+  color: var(--site-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
 }
-.faq-item[open] summary::after {
-  content: '−';
+.lp-tab:hover {
+  border-color: var(--site-muted);
 }
-.faq-item summary:focus-visible {
+.lp-tab[aria-selected='true'] {
+  border-color: var(--site-accent);
+  background: var(--site-accent-soft);
+}
+.lp-tab:focus-visible,
+.lp-tabs-panel:focus-visible {
   outline: 2px solid var(--site-focus);
   outline-offset: 2px;
 }
-.faq-a {
-  padding-bottom: 1rem;
-  color: var(--site-muted);
-  line-height: 1.6;
+/* Without the script every panel shows under its heading; with it the tab names the panel. */
+.lp-tabs-panel + .lp-tabs-panel {
+  margin-top: calc(var(--site-space) * 2.5);
 }
-.faq-a p {
-  margin: 0 0 0.25rem;
+.lp-tabs-heading {
+  margin: 0 0 0.75rem;
+  font: var(--lp-mono-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--site-link);
+}
+.lp-tabs:defined .lp-tabs-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.lp-tabs-panel {
+  border-radius: var(--site-radius);
+}
+/* The component inside renders its own section; here it sits in a frame instead of a full-width band. */
+.lp-tabs-stage {
+  border: 1px solid var(--site-border);
+  border-radius: var(--site-radius);
+}
+.lp .lp-tabs-stage .landing-section {
+  padding-block: calc(var(--site-space) * 2);
+}
+.lp .lp-tabs-stage .landing-section > .site-container {
+  padding-inline: clamp(1rem, 0.5rem + 2vw, 2rem);
+}
+.lp-tabs .code-toggle-code .astro-code {
+  margin-top: 0.75rem;
+  border-radius: var(--site-radius);
 }
 
 /* ── Live demo (inside "One coherent site") ───────────────────────────────── */
