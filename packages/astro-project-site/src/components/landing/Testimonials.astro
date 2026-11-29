@@ -45,6 +45,10 @@ const shown = variant === 'single' ? items.slice(0, 1) : items;
 </Section>
 
 <style>
+  /* Layout follows the section's own width (a container), not the viewport's, so the section also fits a narrow column. */
+  :global(.testimonials-section) {
+    container-type: inline-size;
+  }
   :global(.testimonials-section--single .section-header) {
     margin-inline: auto;
     text-align: center;
@@ -111,8 +115,25 @@ const shown = variant === 'single' ? items.slice(0, 1) : items;
 
   .testimonials--grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--site-space);
+  }
+  /* Two columns; an odd last card takes the full row rather than leaving a hole beside it. */
+  @container (min-width: 40rem) {
+    .testimonials--grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .testimonials--grid > li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+  @container (min-width: 60rem) {
+    .testimonials--grid {
+      grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    }
+    .testimonials--grid > li:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
   }
   .testimonials--grid .quote {
     padding: calc(var(--site-space) * 1.5);

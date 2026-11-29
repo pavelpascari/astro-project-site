@@ -62,13 +62,22 @@ const sizes = '(min-width: 64rem) 31vw, (min-width: 44rem) 50vw, 100vw';
 </Section>
 
 <style>
+  /* Layout follows the section's own width (a container), not the viewport's, so the section also fits a narrow column. */
+  :global(.showcase-section) {
+    container-type: inline-size;
+  }
   .showcase {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 2.5rem 2rem;
+  }
+  @container (min-width: 60rem) {
+    .showcase {
+      grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+    }
   }
   .item {
     display: flex;
@@ -125,6 +134,33 @@ const sizes = '(min-width: 64rem) 31vw, (min-width: 44rem) 50vw, 100vw';
   .link {
     margin: auto 0 0;
     font-weight: 600;
+  }
+  /* Too narrow for cards side by side, wide enough for one per row with the screenshot beside the text. */
+  @container (min-width: 36rem) and (max-width: 59.99rem) {
+    .showcase {
+      gap: 2rem;
+    }
+    .item {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-rows: auto auto auto 1fr;
+      align-content: start;
+      column-gap: 1.5rem;
+    }
+    .shot {
+      grid-column: 1;
+      grid-row: 1 / -1;
+      margin-bottom: 0;
+    }
+    .label,
+    h3,
+    .body,
+    .link {
+      grid-column: 2;
+    }
+    .link {
+      margin: 0;
+    }
   }
   .link a {
     display: inline-flex;

@@ -57,6 +57,10 @@ const codeThemes = { light: 'github-light-default', dark: 'github-dark-default' 
         <div class="lp-tabs-panel" id={`sections-${id}`}>
           <h3 class="lp-tabs-heading">{label}</h3>
           <div class="lp-tabs-stage">
+            <p class="lp-tabs-bar">
+              <span class="lp-tabs-chip">Example</span>
+              <span>Sample content for Tiny Parser, an imaginary library</span>
+            </p>
             {/* Each entry matches its own Component; the union of the six can't be checked against one. */}
             <Component {...(asProps(entry) as any)} />
           </div>

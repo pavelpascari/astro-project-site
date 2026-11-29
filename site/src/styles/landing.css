@@ -441,6 +441,32 @@ code-toggle:defined:not([data-open]) .live-ex__preview {
   border: 1px solid var(--site-border);
   border-radius: var(--site-radius);
 }
+/* Says what the frame is: sample content rendered by the component, not claims about this project. */
+.lp-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  margin: 0;
+  padding: 0.5rem 0.875rem;
+  border-bottom: 1px solid var(--site-border);
+  border-radius: var(--site-radius) var(--site-radius) 0 0;
+  background: var(--site-surface);
+  color: var(--site-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.lp-tabs-chip {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--site-border);
+  border-radius: 999px;
+  background: var(--site-bg);
+  color: var(--site-text);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 .lp .lp-tabs-stage .landing-section {
   padding-block: calc(var(--site-space) * 2);
 }

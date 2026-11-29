@@ -34,6 +34,10 @@ const { id, title, intro, tone, variant = 'row', items } = Astro.props;
 </Section>
 
 <style>
+  /* Layout follows the section's own width (a container), not the viewport's, so the section also fits a narrow column. */
+  :global(.stats-section) {
+    container-type: inline-size;
+  }
   .stats {
     display: grid;
     gap: calc(var(--site-space) * 1.5);
@@ -68,8 +72,23 @@ const { id, title, intro, tone, variant = 'row', items } = Astro.props;
     line-height: 1.5;
   }
 
-  .stats--row {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  /* Row and cards: two columns, then all in one row once they fit (four, the usual count, never wrap 3 + 1). */
+  .stats--row,
+  .stats--cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @container (min-width: 56rem) {
+    .stats--row {
+      grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    }
+    .stats--cards {
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    }
+  }
+  @container (max-width: 30rem) {
+    .stats--cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   .stats--row .stat {
     padding-inline-start: var(--site-space);
@@ -77,7 +96,6 @@ const { id, title, intro, tone, variant = 'row', items } = Astro.props;
   }
 
   .stats--cards {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
     gap: var(--site-space);
   }
   .stats--cards .stat {
@@ -99,7 +117,7 @@ const { id, title, intro, tone, variant = 'row', items } = Astro.props;
     padding-block-start: var(--site-space);
     border-block-start: 1px solid var(--site-border);
   }
-  @media (min-width: 50rem) {
+  @container (min-width: 56rem) {
     :global(.stats-section--split > .site-container) {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);

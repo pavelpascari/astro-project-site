@@ -55,6 +55,10 @@ const { id, title, intro, tone, variant = 'row', items, link } = Astro.props;
 </Section>
 
 <style>
+  /* Layout follows the section's own width (a container), not the viewport's, so the section also fits a narrow column. */
+  :global(.logos-section) {
+    container-type: inline-size;
+  }
   :global(.logos-section .section-header) {
     margin-inline: auto;
     text-align: center;
@@ -105,17 +109,24 @@ const { id, title, intro, tone, variant = 'row', items, link } = Astro.props;
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: calc(var(--site-space) * 1.25) calc(var(--site-space) * 2.5);
+    /* Gaps shrink with the section, so four logos stay on one line in a narrow column. */
+    gap: calc(var(--site-space) * 1.25) clamp(1.5rem, 5cqi, calc(var(--site-space) * 2.5));
   }
 
   .logos--grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    /* Two columns, then as many as fit: never three tiles over one. */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: calc(var(--site-space) * 0.75);
+  }
+  @container (min-width: 48rem) {
+    .logos--grid {
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    }
   }
   .logos--grid .logo {
     height: 100%;
-    padding: calc(var(--site-space) * 1.5) var(--site-space);
+    padding: calc(var(--site-space) * 1.25) var(--site-space);
     border: 1px solid var(--site-border);
     border-radius: var(--site-radius);
     background: var(--site-bg);

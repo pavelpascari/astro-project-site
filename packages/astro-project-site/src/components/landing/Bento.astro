@@ -64,6 +64,10 @@ const { id, title, intro, tone, variant = 'three-column', items } = Astro.props;
 </Section>
 
 <style>
+  /* Layout follows the section's own width (a container), not the viewport's, so the section also fits a narrow column. */
+  :global(.bento-section) {
+    container-type: inline-size;
+  }
   .bento {
     list-style: none;
     margin: 0;
@@ -76,7 +80,20 @@ const { id, title, intro, tone, variant = 'three-column', items } = Astro.props;
     display: flex;
     min-width: 0;
   }
-  @media (min-width: 50rem) {
+  /* Between one column and the full layout: two columns, an odd last tile across both. */
+  @container (min-width: 32rem) and (max-width: 49.99rem) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bento > li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+    /* Twice as wide as its neighbours: a lower crop keeps its screenshot from towering over them. */
+    .bento > li:last-child:nth-child(odd) .media--image {
+      aspect-ratio: 5 / 2;
+    }
+  }
+  @container (min-width: 50rem) {
     /* Tiles 1 and 4 span both rows; 2 and 3 stack in the middle column. */
     .bento--three-column {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -224,7 +241,7 @@ const { id, title, intro, tone, variant = 'three-column', items } = Astro.props;
     font-weight: 600;
     overflow-wrap: anywhere;
   }
-  @media (min-width: 50rem) {
+  @container (min-width: 50rem) {
     /* Tall tiles: the image fills what the text leaves, at least 14rem. */
     .bento--three-column > li:is(:nth-child(1), :nth-child(4)) .media--image {
       flex: 1 1 0;

@@ -22,6 +22,7 @@ import {
 } from '../../../../components/landing/samples';
 
 export const announcementCode = `landing: {\n  hero: {\n    announcement: ${toJs(announcement, 4)},\n  },\n},`;
+export const note = 'Sample content for Tiny Parser, an imaginary library';
 export const bannerCode = `banner: ${toJs(banner)},`;
 
 Each entry in `landing.sections` is one section of the landing page, rendered in the order you list them (see
@@ -43,13 +44,13 @@ same in both themes; use images with transparent backgrounds. `link` adds a line
 
 ### Row
 
-<Rendered code={toJs(logos.row)} lang="js" title="">
+<Rendered code={toJs(logos.row)} lang="js" title="" note={note}>
   <Logos {...asProps(logos.row)} />
 </Rendered>
 
 ### Grid
 
-<Rendered code={toJs(logos.grid)} lang="js" title="">
+<Rendered code={toJs(logos.grid)} lang="js" title="" note={note}>
   <Logos {...asProps(logos.grid)} />
 </Rendered>
 
@@ -59,13 +60,13 @@ A few numbers: downloads, size, coverage. `detail` is a muted line under the lab
 
 ### Row
 
-<Rendered code={toJs(stats.row)} lang="js" title="">
+<Rendered code={toJs(stats.row)} lang="js" title="" note={note}>
   <Stats {...asProps(stats.row)} />
 </Rendered>
 
 ### Cards
 
-<Rendered code={toJs(stats.cards)} lang="js" title="">
+<Rendered code={toJs(stats.cards)} lang="js" title="" note={note}>
   <Stats {...asProps(stats.cards)} />
 </Rendered>
 
@@ -73,7 +74,7 @@ A few numbers: downloads, size, coverage. `detail` is a muted line under the lab
 
 The heading and intro on the left, the numbers in a 2×2 grid on the right. Four items fill it.
 
-<Rendered code={toJs(stats.split)} lang="js" title="">
+<Rendered code={toJs(stats.split)} lang="js" title="" note={note}>
   <Stats {...asProps(stats.split)} />
 </Rendered>
 
@@ -85,13 +86,13 @@ Quotes from people who use it. `avatar` is optional; `href` makes the name a lin
 
 One large quote. It takes exactly one item.
 
-<Rendered code={toJs(testimonials.single)} lang="js" title="">
+<Rendered code={toJs(testimonials.single)} lang="js" title="" note={note}>
   <Testimonials {...asProps(testimonials.single)} />
 </Rendered>
 
 ### Grid
 
-<Rendered code={toJs(testimonials.grid)} lang="js" title="">
+<Rendered code={toJs(testimonials.grid)} lang="js" title="" note={note}>
   <Testimonials {...asProps(testimonials.grid)} />
 </Rendered>
 
@@ -103,7 +104,7 @@ Questions and answers. `link` adds a "read more" link under an answer.
 
 Each answer opens on its own, with a click or the keyboard, and no script.
 
-<Rendered code={toJs(faq.accordion)} lang="js" title="">
+<Rendered code={toJs(faq.accordion)} lang="js" title="" note={note}>
   <Faq {...asProps(faq.accordion)} />
 </Rendered>
 
@@ -111,7 +112,7 @@ Each answer opens on its own, with a click or the keyboard, and no script.
 
 Every answer shown, in two columns (one on small screens).
 
-<Rendered code={toJs(faq.columns)} lang="js" title="">
+<Rendered code={toJs(faq.columns)} lang="js" title="" note={note}>
   <Faq {...asProps(faq.columns)} />
 </Rendered>
 
@@ -124,7 +125,7 @@ the tiles stack in item order.
 
 A tall tile on each side and two stacked in the middle. It takes exactly 4 items.
 
-<Rendered code={toJs(bento['three-column'])} lang="js" title="">
+<Rendered code={toJs(bento['three-column'])} lang="js" title="" note={note}>
   <Bento {...asProps(bento['three-column'])} />
 </Rendered>
 
@@ -132,7 +133,7 @@ A tall tile on each side and two stacked in the middle. It takes exactly 4 items
 
 Two tiles, then three. It takes exactly 5 items.
 
-<Rendered code={toJs(bento['two-row'])} lang="js" title="">
+<Rendered code={toJs(bento['two-row'])} lang="js" title="" note={note}>
   <Bento {...asProps(bento['two-row'])} />
 </Rendered>
 
@@ -143,7 +144,7 @@ Sites or projects built with yours: a screenshot, a label, a line on each and a 
 
 ### Cards
 
-<Rendered code={toJs(showcase.cards)} lang="js" title="">
+<Rendered code={toJs(showcase.cards)} lang="js" title="" note={note}>
   <Showcase {...asProps(showcase.cards)} />
 </Rendered>
 

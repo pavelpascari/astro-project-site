@@ -58,6 +58,10 @@ const { id, title, intro, tone, variant = 'accordion', items } = Astro.props;
 </Section>
 
 <style>
+  /* Layout follows the section's own width (a container), not the viewport's, so the section also fits a narrow column. */
+  :global(.faq-section) {
+    container-type: inline-size;
+  }
   h3 {
     margin: 0;
     font-size: 1.0625rem;
@@ -153,7 +157,7 @@ const { id, title, intro, tone, variant = 'accordion', items } = Astro.props;
     gap: 0.5rem;
     min-width: 0;
   }
-  @media (min-width: 50rem) {
+  @container (min-width: 40rem) {
     .faq--columns {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
