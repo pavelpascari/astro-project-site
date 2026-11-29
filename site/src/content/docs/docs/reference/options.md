@@ -193,7 +193,7 @@ The `banner` option: a one-line notice above the header on every page, docs incl
 <!-- gen:interface name=BannerOptions -->
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `text` | `string` | yes | Inline Markdown (code, links, `**strong**`, `*em*`). |
+| `text` | `string` | yes | Inline Markdown (code, links, `**strong**`, `*em*`). Put the main link in `href`: on phones the text is clamped to two lines, which can cut off a link inside it. |
 | `href` | `string` |  | A link after the text. |
 | `linkLabel` | `string` |  | Text of that link. Default: the `learnMore` label ("Learn more"). |
 | `variant` | `'subtle' \| 'brand'` |  | `subtle` (default): a quiet bar; `brand`: the accent colour. |

@@ -42,7 +42,7 @@ const bannerPrePaint = bannerHeadScript(site.banner);
   </head>
   <body>
     <a class="skip-link" href="#main">{t('skipToContent')}</a>
-    {site.banner && <Banner {...site.banner} />}
+    {site.banner && <Banner {...site.banner} siteWide />}
     <header class="site-bar">
       <div class="site-bar-inner">
         <Header search={site.header.search}>

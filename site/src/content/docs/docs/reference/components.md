@@ -102,7 +102,7 @@ The shared footer: under the landing page and the gallery (variant `page`), and 
 
 #### Banner
 
-The `banner` option: a short notice above the header on every page. BaseLayout renders it as a plain block above the sticky bar; on docs pages (overrides/Header.astro) it sits at the top of Starlight's fixed header, which theme.css makes taller by `--site-banner-height` while it shows.
+The `banner` option: a short notice above the header on every page. BaseLayout renders it as a plain block above the sticky bar; on docs pages (overrides/Header.astro) it sits at the top of Starlight's fixed header, which the site banner makes taller by `--site-banner-height` with a build-time inline style (lib/banner.mjs).
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -112,6 +112,7 @@ The `banner` option: a short notice above the header on every page. BaseLayout r
 | `variant` | `'subtle' \| 'brand'` | `'subtle'` | `subtle` (default): a quiet bar; `brand`: the accent colour. |
 | `id` | `string` |  | Key under which a dismissal is remembered. Default: derived from `text`. |
 | `dismissible` | `boolean` | `true` | Show a close button. Default `true`. |
+| `siteWide` | `boolean` | `false` | The site's own banner (the `banner` option; BaseLayout and the docs header set this). It reserves room in the docs header and is the one the pre-paint script hides. Leave it off for a banner of your own. |
 
 #### ThemeSelect
 

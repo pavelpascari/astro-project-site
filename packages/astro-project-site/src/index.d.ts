@@ -88,7 +88,10 @@ export interface HeroAnnouncement {
 
 /** The `banner` option: a one-line notice above the header on every page, docs included. */
 export interface BannerOptions {
-  /** Inline Markdown (code, links, `**strong**`, `*em*`). */
+  /**
+   * Inline Markdown (code, links, `**strong**`, `*em*`). Put the main link in `href`: on phones the text is clamped
+   * to two lines, which can cut off a link inside it.
+   */
   text: string;
   /** A link after the text. */
   href?: string;

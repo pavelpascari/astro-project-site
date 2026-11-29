@@ -174,25 +174,11 @@
 }
 
 /* ── Site banner (the `banner` option, components/chrome/Banner.astro) ───────────────────────── */
-/* Only while a banner is in the page, so a site without one is untouched. Fixed heights, so Starlight's fixed docs
-   header can make room for it up front: everything Starlight positions under the header (content, sidebar, mobile
-   menu, table of contents, scroll padding) follows --sl-nav-height. A dismissed banner (html[data-banner-hidden],
-   set before paint) takes no room. */
-:root:has(.site-banner) {
-  --site-banner-height: 2.5rem;
-  --sl-nav-height: calc(var(--site-header-height) + var(--site-banner-height));
-}
-@media (max-width: 39.99rem) {
-  :root:has(.site-banner) {
-    --site-banner-height: 3.5rem; /* the text may take two lines */
-  }
-}
-:root:has(.site-banner)[data-banner-hidden] {
+/* The room the site banner takes (its height in the docs header) is set by the banner itself, inline, at build time
+   (lib/banner.mjs BANNER_LAYOUT_CSS). Dismissed (html[data-banner-hidden], set before paint) it takes none: doubled
+   :root, to win over that inline style, which comes later in the page. */
+:root:root[data-banner-hidden] {
   --site-banner-height: 0rem;
-}
-/* Starlight centres its mobile menu button in the whole nav height: keep it in the header bar, under the banner. */
-:root:has(.site-banner) .sl-menu-button {
-  top: calc(var(--site-banner-height) + (var(--site-header-height) - var(--sl-menu-button-size)) / 2);
 }
 
 /* Boxes that scroll sideways get a tab stop (lib/scroll-regions.ts); show where focus is. */

@@ -1,7 +1,7 @@
 ---
 // The `banner` option: a short notice above the header on every page. BaseLayout renders it as a plain block above
 // the sticky bar; on docs pages (overrides/Header.astro) it sits at the top of Starlight's fixed header, which
-// theme.css makes taller by `--site-banner-height` while it shows.
+// the site banner makes taller by `--site-banner-height` with a build-time inline style (lib/banner.mjs).
 //
 // The bar has a fixed height (so the docs header can reserve it before anything is measured): one line on wide
 // screens, two on phones, clamped. The clamp is visual only; the full text stays in the page, and the link after
@@ -10,8 +10,9 @@
 // Dismissing: the close button is `hidden` until the script below runs, so without JS the banner simply shows.
 // A dismissal is stored in localStorage (key: lib/banner.mjs), and a pre-paint script in the <head> sets
 // <html data-banner-hidden> on the next visit, so a dismissed banner never flashes. A new text gets a new key.
+// That is the site banner (`siteWide`); a banner a project renders itself hides itself when the script runs.
 import { inlineMarkdown } from '../../lib/inline-md.mjs';
-import { bannerKey } from '../../lib/banner.mjs';
+import { BANNER_LAYOUT_CSS, bannerKey } from '../../lib/banner.mjs';
 import { t } from '../../lib/labels';
 
 interface Props {
@@ -27,18 +28,26 @@ interface Props {
   id?: string;
   /** Show a close button. Default `true`. */
   dismissible?: boolean;
+  /**
+   * The site's own banner (the `banner` option; BaseLayout and the docs header set this). It reserves room in the
+   * docs header and is the one the pre-paint script hides. Leave it off for a banner of your own.
+   */
+  siteWide?: boolean;
 }
 
-const { text, href, linkLabel = t('learnMore'), variant = 'subtle', id, dismissible = true } = Astro.props;
+const { text, href, linkLabel = t('learnMore'), variant = 'subtle', id, dismissible = true, siteWide = false } = Astro.props;
 const key = bannerKey({ text, id });
 ---
 
+{siteWide && <style is:inline set:html={BANNER_LAYOUT_CSS} />}
 <div
   class="site-banner"
   role="region"
   aria-label={t('announcement')}
   data-variant={variant}
   data-banner-key={dismissible ? key : undefined}
+  data-site={siteWide ? '' : undefined}
+  data-dismissible={dismissible ? '' : undefined}
   data-pagefind-ignore
 >
   <p class="message">
@@ -66,23 +75,14 @@ const key = bannerKey({ text, id });
 </div>
 
 <script>
-  for (const banner of document.querySelectorAll<HTMLElement>('.site-banner[data-banner-key]')) {
-    const button = banner.querySelector<HTMLButtonElement>('button.close');
-    if (!button) continue;
-    button.hidden = false;
-    button.addEventListener('click', () => {
-      try {
-        localStorage.setItem(banner.dataset.bannerKey ?? '', '1');
-      } catch {
-        // Storage blocked: the banner still goes away for this page view.
-      }
-      // Focus was on the button, which is about to disappear: move it to the start of the page, the skip link
-      // (BaseLayout's or Starlight's), so the next Tab goes on to the header.
-      const next = document.querySelector<HTMLElement>('.skip-link, .sl-skip-link') ?? document.querySelector('main');
-      document.documentElement.setAttribute('data-banner-hidden', '');
-      next?.focus({ preventScroll: true });
-    });
+  import { enhanceBanners } from '../../lib/banner.mjs';
+  let storage: Storage | undefined;
+  try {
+    storage = localStorage;
+  } catch {
+    // Storage blocked: banners still close, for this page view.
   }
+  enhanceBanners(document, storage);
 </script>
 
 <style>
@@ -92,7 +92,7 @@ const key = bannerKey({ text, id });
     display: flex;
     align-items: center;
     justify-content: center;
-    height: var(--site-banner-height, 2.5rem);
+    height: 2.5rem;
     padding-inline: 1rem;
     border-bottom: 1px solid var(--site-border);
     background: var(--site-accent-soft);
@@ -107,26 +107,26 @@ const key = bannerKey({ text, id });
     color: var(--site-on-accent);
   }
   /* Room for the close button, kept on both sides on wide screens so the message stays centred. */
-  .site-banner:has(> .close:not([hidden])) {
+  .site-banner[data-dismissible] {
     padding-inline-end: 3.25rem;
   }
   @media (min-width: 40rem) {
-    .site-banner:has(> .close:not([hidden])) {
+    .site-banner[data-dismissible] {
       padding-inline-start: 3.25rem;
     }
   }
-  :global(html[data-banner-hidden]) .site-banner {
+  /* Dismissed: the site banner by the pre-paint script (on <html>), any banner by its own close button. */
+  :global(html[data-banner-hidden]) .site-banner[data-site],
+  .site-banner[hidden] {
     display: none;
   }
 
-  /* Docs pages: at the top of Starlight's fixed header, edge to edge; the header's top padding makes room. */
+  /* Docs pages: at the top of Starlight's fixed header, edge to edge; the header's top padding (BANNER_LAYOUT_CSS)
+     makes room. */
   :global(.header) > .site-banner {
     position: absolute;
     inset-inline: 0;
     inset-block-start: 0;
-  }
-  :global(.header:has(> .site-banner)) {
-    padding-top: calc(var(--sl-nav-pad-y) + var(--site-banner-height));
   }
 
   .message {
@@ -147,6 +147,9 @@ const key = bannerKey({ text, id });
     overflow-wrap: anywhere;
   }
   @media (max-width: 39.99rem) {
+    .site-banner {
+      height: 3.5rem;
+    }
     .text {
       -webkit-line-clamp: 2;
       line-clamp: 2;
