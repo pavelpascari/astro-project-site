@@ -161,12 +161,15 @@ const { id, title, intro, tone, variant = 'three-column', items } = Astro.props;
   [data-linked]:hover {
     border-color: color-mix(in oklab, var(--site-accent) 55%, var(--site-border));
   }
-  [data-linked]:has(h3 a:focus-visible) {
-    outline: 2px solid var(--site-focus);
-    outline-offset: 2px;
-  }
-  h3 a:focus-visible {
-    outline: none;
+  /* The ring goes round the whole tile where :has() can put it there; elsewhere the link keeps its own outline. */
+  @supports selector(:has(a)) {
+    [data-linked]:has(h3 a:focus-visible) {
+      outline: 2px solid var(--site-focus);
+      outline-offset: 2px;
+    }
+    h3 a:focus-visible {
+      outline: none;
+    }
   }
   .body {
     margin: 0;
@@ -226,6 +229,13 @@ const { id, title, intro, tone, variant = 'three-column', items } = Astro.props;
     .bento--three-column > li:is(:nth-child(1), :nth-child(4)) .media--image {
       flex: 1 1 0;
       min-height: 14rem;
+      aspect-ratio: auto;
+    }
+    /* In two-row the row's tallest text sets the height and an image fills what is left, at least 10rem, so a
+       16:10 image does not stretch the row and leave its row-mates half empty. */
+    .bento--two-row .media--image {
+      flex: 1 1 0;
+      min-height: 10rem;
       aspect-ratio: auto;
     }
   }
