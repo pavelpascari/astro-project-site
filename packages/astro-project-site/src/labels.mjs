@@ -29,6 +29,8 @@ export const EN = Object.freeze({
   announcement: 'Announcement',
   dismissAnnouncement: 'Dismiss announcement',
   learnMore: 'Learn more',
+  /** A showcase item's default link text: the link's host, or the item's title for a path on this site. */
+  visit: 'Visit {name}',
   // Default nav and section names
   docs: 'Docs',
   documentation: 'Documentation',
@@ -138,6 +140,7 @@ export const TRANSLATIONS = /** @type {Record<string, Partial<Labels>>} */ ({
     announcement: 'Annonce',
     dismissAnnouncement: "Fermer l'annonce",
     learnMore: 'En savoir plus',
+    visit: 'Visiter {name}',
     docs: 'Docs',
     documentation: 'Documentation',
     overview: "Vue d'ensemble",
@@ -231,6 +234,7 @@ export const TRANSLATIONS = /** @type {Record<string, Partial<Labels>>} */ ({
     announcement: 'Ankündigung',
     dismissAnnouncement: 'Ankündigung schließen',
     learnMore: 'Mehr erfahren',
+    visit: '{name} besuchen',
     docs: 'Doku',
     documentation: 'Dokumentation',
     overview: 'Übersicht',
@@ -324,6 +328,7 @@ export const TRANSLATIONS = /** @type {Record<string, Partial<Labels>>} */ ({
     announcement: 'Anuncio',
     dismissAnnouncement: 'Cerrar el anuncio',
     learnMore: 'Más información',
+    visit: 'Visitar {name}',
     docs: 'Docs',
     documentation: 'Documentación',
     overview: 'Resumen',

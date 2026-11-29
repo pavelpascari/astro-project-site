@@ -8,6 +8,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { inlineMarkdown } from '../../lib/inline-md.mjs';
 import type { ShowcaseItem } from '../../index';
+import { t } from '../../lib/labels';
 
 interface Props {
   /** Anchor id. */
@@ -17,18 +18,18 @@ interface Props {
   /** Section background. */
   tone?: 'plain' | 'surface';
   variant?: 'cards';
-  /** As in config; from code, `image` may also be an imported image. `linkLabel` defaults to "Visit <host>". */
+  /** As in config; from code, `image` may also be an imported image. `linkLabel` defaults to the `visit` label ("Visit <host>"). */
   items: (Omit<ShowcaseItem, 'image'> & { image?: string | ImageMetadata })[];
 }
 const { id, title, intro, tone, items } = Astro.props;
 
-/** "Visit pixel-studio.sh" for an absolute URL; "Visit <title>" for a path on this site. */
-function defaultLinkLabel(href: string, name: string) {
+/** The `visit` label ("Visit pixel-studio.sh") with the host of an absolute URL, or the title for a path on this site. */
+function defaultLinkLabel(href: string, title: string) {
+  let name = title;
   try {
-    return `Visit ${new URL(href).host.replace(/^www\./, '')}`;
-  } catch {
-    return `Visit ${name}`;
-  }
+    name = new URL(href).host.replace(/^www\./, '');
+  } catch {}
+  return t('visit', { name });
 }
 const sizes = '(min-width: 64rem) 31vw, (min-width: 44rem) 50vw, 100vw';
 ---
