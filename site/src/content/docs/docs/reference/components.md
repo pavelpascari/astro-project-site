@@ -226,6 +226,32 @@ Numbers that matter: large values with muted labels, in a row, in cards, or besi
 | `variant` | `'row' \| 'cards' \| 'split'` | `'row'` | `row`: values in a line. `cards`: each in a card. `split`: heading on the left, a 2×2 grid on the right. |
 | `items` (required) | `StatItem[]` |  |  |
 
+#### Testimonials
+
+Quotes from users: one large and centred (`single`), or cards in columns (`grid`). Each quote is a &lt;figure>: the &lt;blockquote>, then a &lt;figcaption> naming who said it, so the attribution is text. The avatar is decorative (alt ""), because the name beside it already says who it is.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `id` | `string` |  | Anchor id. |
+| `title` | `string` |  |  |
+| `intro` | `string` |  |  |
+| `tone` | `'plain' \| 'surface'` |  | Section background. |
+| `variant` | `'single' \| 'grid'` | `'grid'` | `single`: one quote, large and centred (exactly one item). `grid`: cards in columns. |
+| `items` (required) | `TestimonialItem[]` |  |  |
+
+#### Faq
+
+Questions and answers: an `accordion` of native &lt;details> (each opens on its own, by mouse or keyboard, with no script), or two `columns` with every answer shown. The question is an &lt;h3> in both, so it sits under the section heading in the outline; in the accordion it is inside the &lt;summary>, which keeps the whole row clickable.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `id` | `string` |  | Anchor id. |
+| `title` | `string` |  |  |
+| `intro` | `string` |  |  |
+| `tone` | `'plain' \| 'surface'` |  | Section background. |
+| `variant` | `'accordion' \| 'columns'` | `'accordion'` | `accordion`: each answer opens on its own. `columns`: two columns, all open (one below 50rem). |
+| `items` (required) | `FaqItem[]` |  |  |
+
 ### Docs
 #### ChildCards
 

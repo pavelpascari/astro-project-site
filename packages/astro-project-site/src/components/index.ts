@@ -22,6 +22,8 @@ export { default as CallToAction } from './landing/CallToAction.astro';
 export { default as InstallCommand } from './landing/InstallCommand.astro';
 export { default as Logos } from './landing/Logos.astro';
 export { default as Stats } from './landing/Stats.astro';
+export { default as Testimonials } from './landing/Testimonials.astro';
+export { default as Faq } from './landing/Faq.astro';
 
 // Docs
 export { default as ChildCards } from './docs/ChildCards.astro';
@@ -59,6 +61,8 @@ export type {
   Step,
   LogoItem,
   StatItem,
+  TestimonialItem,
+  FaqItem,
   BlogEntry,
   BlogPostData,
   BlogAuthor,
