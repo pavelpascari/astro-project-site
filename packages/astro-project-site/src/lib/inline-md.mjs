@@ -14,12 +14,13 @@ const emphasis = (s) => s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').repla
 /**
  * Links first (stashed behind placeholders so emphasis markers in an href are left alone), then emphasis.
  * @param {string} escaped already-escaped text
+ * @param {boolean} [plainLinks] keep only the link text (for output that already sits inside an `<a>`)
  */
-function formatText(escaped) {
+function formatText(escaped, plainLinks = false) {
   /** @type {string[]} */
   const links = [];
   const stashed = escaped.replace(LINK, (_, label, href) => {
-    if (!SAFE_HREF.test(href)) return emphasis(label);
+    if (plainLinks || !SAFE_HREF.test(href)) return emphasis(label);
     links.push(`<a href="${href}">${emphasis(label)}</a>`);
     return `\u0001${links.length - 1}\u0001`;
   });
@@ -28,12 +29,20 @@ function formatText(escaped) {
 
 /**
  * @param {string} text
+ * @param {boolean} [plainLinks]
  * @returns {string} safe HTML
  */
-export function inlineMarkdown(text) {
+export function inlineMarkdown(text, plainLinks = false) {
   return String(text)
     .replace(/\u0001/g, '')
     .split(/(`[^`]*`)/)
-    .map((part, i) => (i % 2 ? `<code>${escapeHtml(part.slice(1, -1))}</code>` : formatText(escapeHtml(part))))
+    .map((part, i) => (i % 2 ? `<code>${escapeHtml(part.slice(1, -1))}</code>` : formatText(escapeHtml(part), plainLinks)))
     .join('');
 }
+
+/**
+ * Like `inlineMarkdown` but links are reduced to their text, so the result can sit inside an `<a>` without nesting.
+ * @param {string} text
+ * @returns {string} safe HTML
+ */
+export const inlineMarkdownText = (text) => inlineMarkdown(text, true);

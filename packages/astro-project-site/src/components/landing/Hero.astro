@@ -6,7 +6,8 @@
 //   default — extra content under the actions (badges, a note).
 //   live    — rendered edge to edge under the copy, in a plain block box with no clipping.
 import '../../styles/components.css';
-import type { LinkAction } from '../../index';
+import type { HeroAnnouncement, LinkAction } from '../../index';
+import { inlineMarkdown, inlineMarkdownText } from '../../lib/inline-md.mjs';
 import InstallCommand from './InstallCommand.astro';
 
 interface Props {
@@ -15,15 +16,35 @@ interface Props {
   primary?: LinkAction;
   secondary?: LinkAction;
   install?: string;
+  /** A small pill above the title; a link when it has an `href`. */
+  announcement?: HeroAnnouncement;
   /** Level of the title heading: 1 on a landing page (default); 2 when the hero is shown inside another page. */
   headingLevel?: 1 | 2;
 }
-const { title, lead, primary, secondary, install, headingLevel = 1 } = Astro.props;
+const { title, lead, primary, secondary, install, announcement, headingLevel = 1 } = Astro.props;
 const Title = `h${headingLevel}` as const;
 ---
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="site-container copy">
+    {
+      announcement &&
+        (announcement.href ? (
+          // One link around the whole pill, so the text drops its own links to avoid nested anchors.
+          <a class="pill" href={announcement.href}>
+            {announcement.label && <span class="pill-label">{announcement.label}</span>}
+            <span class="pill-text" set:html={inlineMarkdownText(announcement.text)} />
+            <span class="arrow" aria-hidden="true">
+              →
+            </span>
+          </a>
+        ) : (
+          <p class="pill">
+            {announcement.label && <span class="pill-label">{announcement.label}</span>}
+            <span class="pill-text" set:html={inlineMarkdown(announcement.text)} />
+          </p>
+        ))
+    }
     <Title id="hero-title" class="hero-title">{title}</Title>
     {lead && <p class="lead">{lead}</p>}
     {
@@ -71,6 +92,48 @@ const Title = `h${headingLevel}` as const;
     align-items: center;
     text-align: center;
     gap: calc(var(--site-space) * 1.25);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    max-width: 100%;
+    margin: 0;
+    padding: 0.3rem 0.85rem 0.3rem 0.35rem;
+    border: 1px solid var(--site-border);
+    border-radius: 999px;
+    background: var(--site-surface);
+    color: var(--site-muted);
+    font-size: 0.875rem;
+    line-height: 1.35;
+    text-align: start;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .pill:not(:has(.pill-label)) {
+    padding-inline-start: 0.85rem;
+  }
+  a.pill:hover {
+    border-color: var(--site-accent);
+    color: var(--site-text);
+  }
+  a.pill:focus-visible {
+    outline: 2px solid var(--site-focus);
+    outline-offset: 2px;
+  }
+  .pill-label {
+    flex: none;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: var(--site-accent);
+    color: var(--site-on-accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .pill-text :global(code) {
+    font-size: 0.85em;
   }
   .hero-title {
     margin: 0;
