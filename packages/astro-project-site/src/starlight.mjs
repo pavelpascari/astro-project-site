@@ -11,6 +11,7 @@ import path from 'node:path';
 import { buildSidebar, editBaseUrl, listMountFiles, resolveProject, slugify } from './docs/mount.mjs';
 import { LAYER_ORDER } from './lib/layers.mjs';
 import { POPOVER_FALLBACK } from './docs/popover-fallback.mjs';
+import { bannerHeadScript } from './lib/banner.mjs';
 import { COLLAPSE_ABOVE } from './lib/sidebar.mjs';
 import { resolveModulePath } from './options.mjs';
 import { own } from './own.mjs';
@@ -145,6 +146,7 @@ export function starlightOptions(options, paths, root) {
     ...rest
   } = /** @type {Record<string, any>} */ (options.starlight);
   const resolve = (/** @type {string} */ id) => resolveModulePath(id, root);
+  const bannerPrePaint = bannerHeadScript(options.banner);
 
   return {
     title: options.name,
@@ -170,9 +172,11 @@ export function starlightOptions(options, paths, root) {
     // The site-wide `head` option first, then docs-only `starlight.head`.
     // The layer order first of all (lib/layers.mjs).
     // The popover fallback first, so browsers without the Popover API never paint the docs menu open.
+    // Then the banner's pre-paint check (lib/banner.mjs), when there is a banner that can be dismissed.
     head: [
       { tag: 'style', content: LAYER_ORDER },
       { tag: 'script', content: POPOVER_FALLBACK },
+      ...(bannerPrePaint ? [{ tag: 'script', content: bannerPrePaint }] : []),
       ...options.head,
       ...asArray(head),
     ],

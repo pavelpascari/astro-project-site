@@ -195,7 +195,7 @@ The `banner` option: a one-line notice above the header on every page, docs incl
 |---|---|---|---|
 | `text` | `string` | yes | Inline Markdown (code, links, `**strong**`, `*em*`). |
 | `href` | `string` |  | A link after the text. |
-| `linkLabel` | `string` |  | Text of that link. |
+| `linkLabel` | `string` |  | Text of that link. Default: the `learnMore` label ("Learn more"). |
 | `variant` | `'subtle' \| 'brand'` |  | `subtle` (default): a quiet bar; `brand`: the accent colour. |
 | `id` | `string` |  | Key under which a dismissal is remembered. Default: derived from `text`, so a new text shows again. |
 | `dismissible` | `boolean` |  | Show a close button. Default `true`. |

@@ -9,6 +9,7 @@ export { default as BaseLayout } from './layouts/BaseLayout.astro';
 export { default as SiteHead } from './chrome/SiteHead.astro';
 export { default as SiteHeader } from './chrome/SiteHeader.astro';
 export { default as SiteFooter } from './chrome/SiteFooter.astro';
+export { default as Banner } from './chrome/Banner.astro';
 export { default as ThemeSelect } from './chrome/ThemeSelect.astro';
 
 // Landing page sections

@@ -92,7 +92,7 @@ export interface BannerOptions {
   text: string;
   /** A link after the text. */
   href?: string;
-  /** Text of that link. */
+  /** Text of that link. Default: the `learnMore` label ("Learn more"). */
   linkLabel?: string;
   /** `subtle` (default): a quiet bar; `brand`: the accent colour. */
   variant?: 'subtle' | 'brand';

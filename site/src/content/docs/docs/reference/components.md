@@ -100,6 +100,19 @@ The shared footer: under the landing page and the gallery (variant `page`), and 
 | `variant` | `'page' \| 'docs'` | `'page'` | `page`: full-width band under a page. `docs`: inside the docs content column. |
 | `navLabel` | `string` |  | Accessible name of the footer's nav. Default: the `footerNav` label. Give a second footer on a page its own. |
 
+#### Banner
+
+The `banner` option: a short notice above the header on every page. BaseLayout renders it as a plain block above the sticky bar; on docs pages (overrides/Header.astro) it sits at the top of Starlight's fixed header, which theme.css makes taller by `--site-banner-height` while it shows.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `text` (required) | `string` |  | Inline Markdown (code, links, `**strong**`, `*em*`). |
+| `href` | `string` |  | A link shown after the text. |
+| `linkLabel` | `string` | `t('learnMore')` | Text of that link. Default: the `learnMore` label ("Learn more"). |
+| `variant` | `'subtle' \| 'brand'` | `'subtle'` | `subtle` (default): a quiet bar; `brand`: the accent colour. |
+| `id` | `string` |  | Key under which a dismissal is remembered. Default: derived from `text`. |
+| `dismissible` | `boolean` | `true` | Show a close button. Default `true`. |
+
 #### ThemeSelect
 
 Theme switch for pages outside Starlight (landing, gallery). It shares Starlight's storage key and `data-theme` attribute, so a choice made here carries over to the docs and back.

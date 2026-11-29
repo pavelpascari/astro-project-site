@@ -145,3 +145,36 @@ test('header search: compact on site pages, the full field on docs, phones uncha
   // The overflow check still counts the search, so a full field still moves the nav into the menu when needed.
   assert.match(header, /squeezed\(search\)/);
 });
+
+test('banner: dismissal is remembered before paint, and the docs header makes room for it', () => {
+  const banner = src('components/chrome/Banner.astro');
+  assert.match(banner, /data-banner-hidden/);
+  assert.match(banner, /localStorage/);
+  // The close button only appears once the script that makes it work has run.
+  assert.match(banner, /<button[^>]*aria-label=\{t\('dismissAnnouncement'\)\}[^>]*hidden/);
+  assert.match(src('styles/theme.css'), /--sl-nav-height: calc\(var\(--site-header-height\) \+ var\(--site-banner-height\)\)/);
+  assert.match(src('styles/theme.css'), /\[data-banner-hidden\][^{]*\{\s*--site-banner-height: 0/);
+  for (const file of ['components/layouts/BaseLayout.astro', 'overrides/Header.astro']) {
+    assert.match(src(file), /import Banner from '[^']*chrome\/Banner\.astro'/, file);
+  }
+});
+
+test('banner: storage key from the id or a hash of the text; the pre-paint script only when it can be dismissed', async () => {
+  const { bannerKey, bannerScript } = await import('../src/lib/banner.mjs');
+  assert.equal(bannerKey({ text: 'v1 is out', id: 'v1' }), 'site-banner:v1');
+  assert.match(bannerKey({ text: 'v1 is out' }), /^site-banner:[0-9a-f]{8}$/);
+  assert.equal(bannerKey({ text: 'v1 is out' }), bannerKey({ text: 'v1 is out' }));
+  assert.notEqual(bannerKey({ text: 'v1 is out' }), bannerKey({ text: 'v2 is out' }));
+  assert.doesNotThrow(() => new Function(bannerScript('site-banner:"x"')));
+  assert.match(bannerScript('k'), /try\s*\{[\s\S]*localStorage[\s\S]*\}\s*catch/);
+
+  const { starlightOptions } = await import('../src/starlight.mjs');
+  const base = { name: 'Lib', tagline: 't', url: 'https://lib.dev', repo: 'https://github.com/me/lib' };
+  const heads = (/** @type {any} */ extra) =>
+    /** @type {any} */ (starlightOptions(parseOptions({ ...base, ...extra }), { customCss: [] }, process.cwd())).head;
+  const none = heads({});
+  const on = heads({ banner: { text: 'v1 is out' } });
+  assert.equal(on.length, none.length + 1);
+  assert.deepEqual(on[2], { tag: 'script', content: bannerScript(bannerKey({ text: 'v1 is out' })) });
+  assert.equal(heads({ banner: { text: 'v1 is out', dismissible: false } }).length, none.length);
+});
