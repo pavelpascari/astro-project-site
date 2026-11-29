@@ -1,0 +1,117 @@
+---
+// Numbers that matter: large values with muted labels, in a row, in cards, or beside the heading (`split`).
+// Each pair is its own <dl>, label (<dt>) first in the markup so it reads "label, value"; CSS shows the value on top.
+import Section from './Section.astro';
+import { inlineMarkdown } from '../../lib/inline-md.mjs';
+import type { StatItem } from '../../index';
+
+interface Props {
+  /** Anchor id. */
+  id?: string;
+  title?: string;
+  intro?: string;
+  /** Section background. */
+  tone?: 'plain' | 'surface';
+  /** `row`: values in a line. `cards`: each in a card. `split`: heading on the left, a 2×2 grid on the right. */
+  variant?: 'row' | 'cards' | 'split';
+  items: StatItem[];
+}
+const { id, title, intro, tone, variant = 'row', items } = Astro.props;
+---
+
+<Section id={id} title={title} intro={intro} tone={tone} class={`stats-section stats-section--${variant}`}>
+  <div class:list={['stats', `stats--${variant}`]}>
+    {
+      items.map((item) => (
+        <dl class="stat">
+          <dt>{item.label}</dt>
+          <dd class="value">{item.value}</dd>
+          {item.detail && <dd class="detail" set:html={inlineMarkdown(item.detail)} />}
+        </dl>
+      ))
+    }
+  </div>
+</Section>
+
+<style>
+  .stats {
+    display: grid;
+    gap: calc(var(--site-space) * 1.5);
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    min-width: 0;
+  }
+  dd {
+    margin: 0;
+  }
+  .value {
+    order: -1;
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--site-text);
+    overflow-wrap: anywhere;
+  }
+  dt {
+    color: var(--site-muted);
+    font-weight: 600;
+  }
+  .detail {
+    color: var(--site-muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .stats--row {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  }
+  .stats--row .stat {
+    padding-inline-start: var(--site-space);
+    border-inline-start: 1px solid var(--site-border);
+  }
+
+  .stats--cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--site-space);
+  }
+  .stats--cards .stat {
+    padding: calc(var(--site-space) * 1.25) calc(var(--site-space) * 1.375);
+    border: 1px solid var(--site-border);
+    border-radius: var(--site-radius);
+    background: var(--site-surface);
+  }
+  /* On a tinted band the cards take the page colour, as feature cards do. */
+  :global(.tone-surface) .stats--cards .stat {
+    background: var(--site-bg);
+  }
+
+  .stats--split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--site-space) * 2) calc(var(--site-space) * 1.5);
+  }
+  .stats--split .stat {
+    padding-block-start: var(--site-space);
+    border-block-start: 1px solid var(--site-border);
+  }
+  @media (min-width: 50rem) {
+    :global(.stats-section--split > .site-container) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: calc(var(--site-space) * 3);
+      align-items: start;
+    }
+    :global(.stats-section--split .section-header) {
+      margin-bottom: 0;
+    }
+    /* No heading: the grid takes the full width. */
+    .stats--split:only-child {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -196,6 +196,36 @@ A shell command with a copy button. The button appears only when the Clipboard A
 | `command` (required) | `string` |  |  |
 | `label` | `string` | `t('installCommand')` | Accessible name for the command, read before it. |
 
+#### Logos
+
+"Used by" or sponsor logos, in a centred row or in bordered tiles, with an optional link line under them. Logos are drawn as one-colour silhouettes in the text colour (a CSS filter), so a black SVG, a white PNG and a coloured logo all read the same in light and dark. Use images with transparent backgrounds.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `id` | `string` |  | Anchor id. |
+| `title` | `string` |  |  |
+| `intro` | `string` |  |  |
+| `tone` | `'plain' \| 'surface'` |  | Section background. |
+| `variant` | `'row' \| 'grid'` | `'row'` | `row`: centred and wrapping. `grid`: tiles with hairline borders. |
+| `items` (required) | `LogoItem[]` |  |  |
+| `link` | `object` |  | A line under the logos ending in a link; `text` is inline Markdown. |
+| `link.text` | `string` |  |  |
+| `link.label` (required) | `string` |  |  |
+| `link.href` (required) | `string` |  |  |
+
+#### Stats
+
+Numbers that matter: large values with muted labels, in a row, in cards, or beside the heading (`split`). Each pair is its own &lt;dl>, label (&lt;dt>) first in the markup so it reads "label, value"; CSS shows the value on top.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `id` | `string` |  | Anchor id. |
+| `title` | `string` |  |  |
+| `intro` | `string` |  |  |
+| `tone` | `'plain' \| 'surface'` |  | Section background. |
+| `variant` | `'row' \| 'cards' \| 'split'` | `'row'` | `row`: values in a line. `cards`: each in a card. `split`: heading on the left, a 2×2 grid on the right. |
+| `items` (required) | `StatItem[]` |  |  |
+
 ### Docs
 #### ChildCards
 

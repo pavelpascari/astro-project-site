@@ -20,6 +20,8 @@ export { default as Steps } from './landing/Steps.astro';
 export { default as GalleryStrip } from './landing/GalleryStrip.astro';
 export { default as CallToAction } from './landing/CallToAction.astro';
 export { default as InstallCommand } from './landing/InstallCommand.astro';
+export { default as Logos } from './landing/Logos.astro';
+export { default as Stats } from './landing/Stats.astro';
 
 // Docs
 export { default as ChildCards } from './docs/ChildCards.astro';
@@ -55,6 +57,8 @@ export type {
   LinkAction,
   Feature,
   Step,
+  LogoItem,
+  StatItem,
   BlogEntry,
   BlogPostData,
   BlogAuthor,
