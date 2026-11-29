@@ -281,6 +281,22 @@ export type LandingSection =
   | FaqSection
   | ShowcaseSection;
 
+/** A `landing.sections` entry after defaults: `variant` is set where it has a default; `features`, `steps`, `docs`
+ * and `posts` have their `title` (and `posts` its `limit`). */
+export type ResolvedLandingSection =
+  | (FeaturesSection & { title: string })
+  | (StepsSection & { title: string })
+  | (DocsSection & { title: string })
+  | GallerySection
+  | (PostsSection & { title: string; limit: number })
+  | CtaSection
+  | (LogosSection & { variant: NonNullable<LogosSection['variant']> })
+  | (StatsSection & { variant: NonNullable<StatsSection['variant']> })
+  | (TestimonialsSection & { variant: NonNullable<TestimonialsSection['variant']> })
+  | (BentoSection & { variant: NonNullable<BentoSection['variant']> })
+  | (FaqSection & { variant: NonNullable<FaqSection['variant']> })
+  | ShowcaseSection;
+
 /** Where `externalDocs[].git` downloads from. */
 export interface GitSource {
   /** Clone URL: `https://…`, `ssh://…`, `git@host:owner/repo.git` or `file://…`. For a private repository on
@@ -618,7 +634,7 @@ export interface ResolvedLanding extends Omit<LandingContent, 'features' | 'step
   features?: { title?: string; intro?: string; items: Feature[] };
   steps?: { title?: string; intro?: string; items: Step[] };
   /** With defaults: `features`, `steps` and `docs` have their label titles, `posts` its `title` and `limit`. */
-  sections?: LandingSection[];
+  sections?: ResolvedLandingSection[];
 }
 
 /** What components get from `virtual:astro-project-site/config` (or `astro-project-site/config`). */

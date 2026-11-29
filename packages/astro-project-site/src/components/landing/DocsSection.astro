@@ -1,0 +1,21 @@
+---
+// Landing.astro's `docs` entry: cards for the top-level docs sections. Listed in `landing.sections`, it shows with
+// one or more; standing in for missing features (`auto`), only with at least two, so a single card doesn't
+// pass for a section of its own.
+import Section from './Section.astro';
+import ChildCards from '../docs/ChildCards.astro';
+import { childCards } from '../../lib/docs-tree';
+import type { DocsSection } from '../../index';
+
+type Props = Omit<DocsSection, 'type'> & { auto?: true };
+const { id, title, intro, tone, auto } = Astro.props;
+const show = (await childCards('docs')).length >= (auto ? 2 : 1);
+---
+
+{
+  show && (
+    <Section id={id} title={title} intro={intro} tone={tone}>
+      <ChildCards dir="docs" label={title} />
+    </Section>
+  )
+}

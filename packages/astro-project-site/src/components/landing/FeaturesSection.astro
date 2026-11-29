@@ -1,0 +1,14 @@
+---
+// Landing.astro's `features` entry: the feature cards inside a Section. Internal (not exported): a custom landing
+// composes <Section> and <Features> itself.
+import Section from './Section.astro';
+import Features from './Features.astro';
+import type { FeaturesSection } from '../../index';
+
+type Props = Omit<FeaturesSection, 'type'>;
+const { id, title, intro, tone, items } = Astro.props;
+---
+
+<Section id={id} title={title} intro={intro} tone={tone}>
+  <Features items={items} />
+</Section>
