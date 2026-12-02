@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0-beta.10 - 2026-12-02
+
 ### Changed
 
 - Interaction polish across the package's components. Buttons, filter chips and the copy button press in (a small
