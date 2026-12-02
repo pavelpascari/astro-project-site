@@ -40,6 +40,11 @@ from them, so the docs follow.
 | `--site-link` | `var(--site-accent-strong)` | same |
 | `--site-focus` | `var(--site-accent)` | same |
 | `--site-radius-sm` | `calc(var(--site-radius) / 2)` | same |
+| `--site-ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | same |
+| `--site-ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | same |
+| `--site-duration-press` | `160ms` | same |
+| `--site-duration-hover` | `150ms` | same |
+| `--site-duration-reveal` | `220ms` | same |
 | `--site-shadow` | `0 1px 2px rgb(0 0 0 / 0.12), 0 4px 12px rgb(0 0 0 / 0.08)` | same |
 <!-- /gen -->
 

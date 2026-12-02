@@ -384,6 +384,30 @@ const searchStyle = Astro.props.search === 'compact' ? 'compact' : 'full';
     border-radius: var(--site-radius);
     background: var(--site-bg);
     box-shadow: var(--site-shadow);
+    transform-origin: top right;
+  }
+  :global([dir='rtl']) .menu-panel {
+    transform-origin: top left;
+  }
+  /* Opening is a response to a tap: it eases in from the button. Closing stays instant. */
+  .menu[open] .menu-panel {
+    animation: site-menu-in 160ms var(--site-ease-out);
+  }
+  @keyframes site-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .menu[open] .menu-panel {
+      animation-name: site-menu-fade;
+    }
+    @keyframes site-menu-fade {
+      from {
+        opacity: 0;
+      }
+    }
   }
   .menu-panel a {
     padding: 0.6rem 0.75rem;

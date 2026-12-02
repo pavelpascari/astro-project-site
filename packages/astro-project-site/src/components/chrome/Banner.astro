@@ -196,12 +196,25 @@ const key = bannerKey({ text, id });
     background: transparent;
     color: inherit;
     cursor: pointer;
+    transition:
+      transform var(--site-duration-press) var(--site-ease-out),
+      background-color var(--site-duration-hover) ease;
+  }
+  .close:active {
+    transform: scale(0.95);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .close:active {
+      transform: none;
+    }
   }
   .close[hidden] {
     display: none;
   }
-  .close:hover {
-    background: color-mix(in oklab, currentColor 12%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .close:hover {
+      background: color-mix(in oklab, currentColor 12%, transparent);
+    }
   }
   /* A bigger target on touch, as tall as the bar allows. Sized from this banner's own box (the percentage is of
      .site-banner, its containing block), not --site-banner-height, which is the site banner's and becomes 0 once

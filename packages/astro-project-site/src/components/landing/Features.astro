@@ -41,6 +41,7 @@ const { items } = Astro.props;
     border: 1px solid var(--site-border);
     border-radius: var(--site-radius);
     background: var(--site-bg);
+    transition: border-color var(--site-duration-hover) ease;
   }
   h3 {
     font-size: 1.0625rem;
@@ -57,8 +58,10 @@ const { items } = Astro.props;
     inset: 0;
     border-radius: inherit;
   }
-  [data-linked]:hover {
-    border-color: color-mix(in oklab, var(--site-accent) 55%, var(--site-border));
+  @media (hover: hover) and (pointer: fine) {
+    [data-linked]:hover {
+      border-color: color-mix(in oklab, var(--site-accent) 55%, var(--site-border));
+    }
   }
   [data-linked]:has(a:focus-visible) {
     outline: 2px solid var(--site-focus);

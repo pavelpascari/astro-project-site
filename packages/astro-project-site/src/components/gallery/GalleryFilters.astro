@@ -154,9 +154,24 @@ const showTags = tags.length > 0;
     font-size: 0.875rem;
     text-transform: capitalize;
     cursor: pointer;
+    transition:
+      transform var(--site-duration-press) var(--site-ease-out),
+      border-color var(--site-duration-hover) ease,
+      background-color var(--site-duration-hover) ease,
+      color var(--site-duration-hover) ease;
   }
-  button:hover {
-    border-color: var(--site-muted);
+  button:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    button:hover {
+      border-color: var(--site-muted);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button:active {
+      transform: none;
+    }
   }
   button[aria-pressed='true'] {
     border-color: var(--site-accent);

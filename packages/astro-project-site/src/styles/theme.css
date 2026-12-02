@@ -140,6 +140,13 @@
   --site-link: var(--site-accent-strong);
   --site-focus: var(--site-accent);
   --site-radius-sm: calc(var(--site-radius) / 2);
+  /* Motion, shared by every transition the package ships. The built-in `ease` is too weak for movement: use the
+     curves for things that move or appear, plain `ease` for colour changes. */
+  --site-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --site-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --site-duration-press: 160ms;
+  --site-duration-hover: 150ms;
+  --site-duration-reveal: 220ms;
   --site-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 4px 12px rgb(0 0 0 / 0.08);
 }
 

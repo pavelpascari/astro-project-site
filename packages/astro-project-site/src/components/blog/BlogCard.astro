@@ -113,9 +113,12 @@ const Heading = `h${headingLevel}` as const;
     border: 1px solid var(--site-border);
     border-radius: var(--site-radius);
     background: var(--site-bg);
+    transition: border-color var(--site-duration-hover) ease;
   }
-  .blog-card--tile:hover {
-    border-color: var(--site-accent);
+  @media (hover: hover) and (pointer: fine) {
+    .blog-card--tile:hover {
+      border-color: var(--site-accent);
+    }
   }
   .blog-card--tile:has(.title a:focus-visible) {
     outline: 2px solid var(--site-focus);

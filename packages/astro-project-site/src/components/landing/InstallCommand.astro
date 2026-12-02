@@ -24,7 +24,11 @@ const words = command.split(' ');
   {/* A shell command reads left to right in every language, and is not for browser translation. */}
   <code dir="ltr" translate="no"><span class="prompt" aria-hidden="true">$</span> <span data-command>{words.map((w, i) => <>{i > 0 && ' '}<span class="word">{w}</span></>)}</span></code>
   <button type="button" class="copy" data-copy hidden>
-    <span data-copy-label>{t('copy')}</span>
+    {/* Two labels share one cell: the button keeps its width and the swap is a crossfade. */}
+    <span class="labels">
+      <span data-copy-label>{t('copy')}</span>
+      <span data-done-label aria-hidden="true">{t('copied')}</span>
+    </span>
   </button>
   <span class="status site-visually-hidden" role="status" aria-live="polite"></span>
 </div>
@@ -33,22 +37,31 @@ const words = command.split(' ');
   for (const box of document.querySelectorAll<HTMLElement>('.install')) {
     const button = box.querySelector<HTMLButtonElement>('[data-copy]');
     const label = box.querySelector('[data-copy-label]');
+    const done = box.querySelector('[data-done-label]');
     const status = box.querySelector('[role=status]');
     const text = box.querySelector('[data-command]')?.textContent ?? '';
     if (!button || !navigator.clipboard) continue;
     button.hidden = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    // Which label is showing: only that one is exposed to assistive technology.
+    const show = (state: '' | 'done', text?: string) => {
+      if (state && done && text) done.textContent = text;
+      if (state) button.dataset.state = state;
+      else delete button.dataset.state;
+      label?.setAttribute('aria-hidden', String(state === 'done'));
+      done?.setAttribute('aria-hidden', String(state !== 'done'));
+    };
     button.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(text);
-        if (label) label.textContent = box.dataset.copiedText ?? '';
+        show('done', box.dataset.copiedText ?? '');
         if (status) status.textContent = box.dataset.copiedStatus ?? '';
       } catch {
-        if (label) label.textContent = box.dataset.copyFallback ?? '';
+        show('done', box.dataset.copyFallback ?? '');
       }
       clearTimeout(timer);
       timer = setTimeout(() => {
-        if (label) label.textContent = box.dataset.copyText ?? '';
+        show('');
         if (status) status.textContent = '';
       }, 2000);
     });
@@ -106,6 +119,33 @@ const words = command.split(' ');
     font: inherit;
     font-size: 0.8125rem;
     cursor: pointer;
+    transition:
+      transform var(--site-duration-press) var(--site-ease-out),
+      background-color var(--site-duration-hover) ease;
+  }
+  .copy:active {
+    transform: scale(0.97);
+  }
+  .labels {
+    display: inline-grid;
+  }
+  .labels > * {
+    grid-area: 1 / 1;
+    transition:
+      opacity 200ms ease,
+      filter 200ms ease;
+  }
+  [data-done-label] {
+    opacity: 0;
+    filter: blur(2px);
+  }
+  .copy[data-state='done'] [data-copy-label] {
+    opacity: 0;
+    filter: blur(2px);
+  }
+  .copy[data-state='done'] [data-done-label] {
+    opacity: 1;
+    filter: none;
   }
   .copy[hidden] {
     display: none;
@@ -123,7 +163,18 @@ const words = command.split(' ');
       min-width: 2.75rem;
     }
   }
-  .copy:hover {
-    background: color-mix(in oklab, var(--site-code-text) 12%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .copy:hover {
+      background: color-mix(in oklab, var(--site-code-text) 12%, transparent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .copy:active {
+      transform: none;
+    }
+    /* The words still swap with a fade; no blur sweep. */
+    .labels > * {
+      filter: none !important;
+    }
   }
 </style>
