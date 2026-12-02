@@ -75,10 +75,12 @@ const cards = (await childCards(dir, order)).filter((c) => !exclude.has(c.id) &&
     border: 1px solid var(--site-border);
     border-radius: var(--site-radius);
     background: var(--site-bg);
-    transition: border-color 0.15s ease;
+    transition: border-color var(--site-duration-hover) ease;
   }
-  .child-card:hover {
-    border-color: color-mix(in oklab, var(--site-accent) 55%, var(--site-border));
+  @media (hover: hover) and (pointer: fine) {
+    .child-card:hover {
+      border-color: color-mix(in oklab, var(--site-accent) 55%, var(--site-border));
+    }
   }
   .child-card:has(a:focus-visible) {
     outline: 2px solid var(--site-focus);
@@ -104,10 +106,12 @@ const cards = (await childCards(dir, order)).filter((c) => !exclude.has(c.id) &&
   .title::after {
     content: ' →';
     color: var(--site-muted);
-    transition: color 0.15s ease;
+    transition: color var(--site-duration-hover) ease;
   }
-  .child-card:hover .title::after {
-    color: var(--site-accent-strong);
+  @media (hover: hover) and (pointer: fine) {
+    .child-card:hover .title::after {
+      color: var(--site-accent-strong);
+    }
   }
   :global([dir='rtl']) .title::after {
     content: ' ←';
@@ -122,12 +126,6 @@ const cards = (await childCards(dir, order)).filter((c) => !exclude.has(c.id) &&
     margin-top: auto;
     padding-top: 0.25rem;
     font-size: 0.8125rem;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .child-card,
-    .title::after {
-      transition: none;
-    }
   }
   @media (forced-colors: active) {
     .child-card {

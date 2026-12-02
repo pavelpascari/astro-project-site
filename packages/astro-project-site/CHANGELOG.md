@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Changed
+
+- Interaction polish across the package's components. Buttons, filter chips and the copy button press in (a small
+  scale on `:active`); linked cards fade their border the same way everywhere; hover styles apply only where a
+  pointer can hover, so a tap on a phone no longer leaves them stuck. FAQ answers grow open instead of snapping,
+  the small-screen menu eases in from its button, the copy button crossfades "Copy" and "Copied" (and keeps its
+  width), and choosing a theme on the landing page or gallery crossfades the page. All of it respects
+  `prefers-reduced-motion`: nothing moves, colours and fades stay.
+- New motion tokens in `theme.css`: `--site-ease-out`, `--site-ease-in-out`, `--site-duration-press`,
+  `--site-duration-hover` and `--site-duration-reveal`.
+
 ### Added
 
 - `landing.sections` option: the sections under the hero as one ordered list, each entry picked by `type`. Only the

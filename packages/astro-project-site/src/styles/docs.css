@@ -371,10 +371,12 @@ mobile-starlight-toc .dropdown {
   box-shadow: none;
   font-size: var(--sl-text-sm);
   color: var(--sl-color-gray-3);
-  transition: border-color 0.15s ease;
+  transition: border-color var(--site-duration-hover) ease;
 }
-.pagination-links > a:hover {
-  border-color: color-mix(in oklab, var(--site-accent) 55%, var(--site-border));
+@media (hover: hover) and (pointer: fine) {
+  .pagination-links > a:hover {
+    border-color: color-mix(in oklab, var(--site-accent) 55%, var(--site-border));
+  }
 }
 .pagination-links .link-title {
   font-size: var(--sl-text-base);
@@ -385,11 +387,6 @@ mobile-starlight-toc .dropdown {
   color: var(--sl-color-gray-3);
   width: 1.125rem;
   height: 1.125rem;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pagination-links > a {
-    transition: none;
-  }
 }
 
 /* ── Header bar ──────────────────────────────────────────────────────────────────────────── */

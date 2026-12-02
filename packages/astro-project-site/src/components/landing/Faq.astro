@@ -132,7 +132,7 @@ const { id, title, intro, tone, variant = 'accordion', items } = Astro.props;
     width: 1rem;
     height: 1rem;
     color: var(--site-muted);
-    transition: transform 0.2s ease;
+    transition: transform 200ms var(--site-ease-out);
   }
   details[open] > summary .marker {
     transform: rotate(180deg);
@@ -141,9 +141,37 @@ const { id, title, intro, tone, variant = 'accordion', items } = Astro.props;
     padding-block-end: calc(var(--site-space) * 1.25);
     padding-inline-end: calc(var(--site-space) * 2);
   }
+  /* The answer grows open and fades in. ::details-content and interpolate-size are progressive enhancement: where
+     either is missing the answer simply shows and hides, as a plain <details> does. */
+  @supports selector(::details-content) {
+    .faq--accordion {
+      interpolate-size: allow-keywords;
+    }
+    .faq--accordion .item::details-content {
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      transition:
+        block-size var(--site-duration-reveal) var(--site-ease-out),
+        opacity var(--site-duration-reveal) var(--site-ease-out),
+        content-visibility var(--site-duration-reveal) allow-discrete;
+    }
+    .faq--accordion .item[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+  /* Reduced motion: no movement (the chevron jumps, the answer does not grow), the fade stays. */
   @media (prefers-reduced-motion: reduce) {
     .marker {
       transition: none;
+    }
+    @supports selector(::details-content) {
+      .faq--accordion .item::details-content {
+        transition:
+          opacity var(--site-duration-reveal) ease,
+          content-visibility var(--site-duration-reveal) allow-discrete;
+      }
     }
   }
 

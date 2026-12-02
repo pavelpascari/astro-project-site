@@ -140,6 +140,7 @@ const { id, title, intro, tone, variant = 'three-column', items } = Astro.props;
     border: 1px solid var(--site-border);
     border-radius: var(--site-radius);
     background: var(--site-surface);
+    transition: border-color var(--site-duration-hover) ease;
   }
   /* On a tinted band the tiles take the page colour, as feature cards do. */
   :global(.tone-surface) .tile {
@@ -175,8 +176,10 @@ const { id, title, intro, tone, variant = 'three-column', items } = Astro.props;
     inset: 0;
     border-radius: inherit;
   }
-  [data-linked]:hover {
-    border-color: color-mix(in oklab, var(--site-accent) 55%, var(--site-border));
+  @media (hover: hover) and (pointer: fine) {
+    [data-linked]:hover {
+      border-color: color-mix(in oklab, var(--site-accent) 55%, var(--site-border));
+    }
   }
   /* The ring goes round the whole tile where :has() can put it there; elsewhere the link keeps its own outline. */
   @supports selector(:has(a)) {

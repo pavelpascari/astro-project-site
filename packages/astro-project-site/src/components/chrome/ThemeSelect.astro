@@ -38,9 +38,14 @@ import { t } from '../../lib/labels';
   const stored = (): Theme => parse(typeof localStorage !== 'undefined' && localStorage.getItem(storageKey));
   const system = () => (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 
-  function apply(theme: Theme) {
+  function apply(theme: Theme, animate = false) {
     document.querySelectorAll<HTMLSelectElement>('site-theme-select select').forEach((s) => (s.value = theme));
-    document.documentElement.dataset.theme = theme === 'auto' ? system() : theme;
+    const set = () => (document.documentElement.dataset.theme = theme === 'auto' ? system() : theme);
+    // Choosing a theme crossfades the page instead of flipping it in one frame (where the browser can, and the
+    // visitor has not asked for less motion).
+    if (animate && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(set);
+    } else set();
     if (typeof localStorage !== 'undefined') localStorage.setItem(storageKey, theme === 'auto' ? '' : theme);
   }
 
@@ -51,12 +56,20 @@ import { t } from '../../lib/labels';
   class SiteThemeSelect extends HTMLElement {
     connectedCallback() {
       this.querySelector('select')?.addEventListener('change', (e) =>
-        apply(parse((e.currentTarget as HTMLSelectElement).value)),
+        apply(parse((e.currentTarget as HTMLSelectElement).value), true),
       );
     }
   }
   customElements.define('site-theme-select', SiteThemeSelect);
 </script>
+
+<style is:global>
+  /* The theme crossfade (see apply() above): quick, and the page is not blocked while it plays. */
+  ::view-transition-group(root) {
+    animation-duration: 200ms;
+    animation-timing-function: var(--site-ease-out);
+  }
+</style>
 
 <style>
   .theme-select {
@@ -92,8 +105,10 @@ import { t } from '../../lib/labels';
     padding-inline: 1.75rem 0.5rem;
     cursor: pointer;
   }
-  select:hover {
-    border-color: var(--site-border);
+  @media (hover: hover) and (pointer: fine) {
+    select:hover {
+      border-color: var(--site-border);
+    }
   }
   @media (pointer: coarse) {
     select {

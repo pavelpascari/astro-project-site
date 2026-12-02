@@ -84,6 +84,9 @@ customCss: ['./src/styles/brand.css'],
   `--site-header-height`.
 - **Derived tokens** (usually leave alone): `--site-accent-soft`, `--site-accent-strong`, `--site-on-accent`,
   `--site-link`, `--site-focus`, `--site-radius-sm`, `--site-shadow`.
+- **Motion tokens**, used by every transition the package ships: `--site-ease-out` and `--site-ease-in-out` (curves),
+  `--site-duration-press` (160ms), `--site-duration-hover` (150ms) and `--site-duration-reveal` (220ms). Change them to
+  make the whole site snappier or slower.
 
 Only the accent? `theme: { accent: '#c2541b', accentDark: '#ffb347' }` in the config does that without CSS, and
 wins over a `customCss` value for `--site-accent`.

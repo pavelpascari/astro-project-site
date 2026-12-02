@@ -110,13 +110,18 @@ const Title = `h${headingLevel}` as const;
     text-align: start;
     text-decoration: none;
     overflow-wrap: anywhere;
+    transition:
+      border-color var(--site-duration-hover) ease,
+      color var(--site-duration-hover) ease;
   }
   .pill:not(:has(.pill-label)) {
     padding-inline-start: 0.85rem;
   }
-  a.pill:hover {
-    border-color: var(--site-accent);
-    color: var(--site-text);
+  @media (hover: hover) and (pointer: fine) {
+    a.pill:hover {
+      border-color: var(--site-accent);
+      color: var(--site-text);
+    }
   }
   a.pill:focus-visible {
     outline: 2px solid var(--site-focus);

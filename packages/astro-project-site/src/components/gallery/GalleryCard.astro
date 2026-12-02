@@ -69,7 +69,7 @@ import { t } from '../../lib/labels';
 <style>
   .card {
     position: relative;
-    transition: border-color 0.15s ease;
+    transition: border-color var(--site-duration-hover) ease;
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -77,8 +77,10 @@ import { t } from '../../lib/labels';
     border-radius: var(--site-radius);
     background: var(--site-bg);
   }
-  .card:hover {
-    border-color: color-mix(in oklab, var(--site-accent) 55%, var(--site-border));
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover {
+      border-color: color-mix(in oklab, var(--site-accent) 55%, var(--site-border));
+    }
   }
   .card:has(.title a:focus-visible) {
     outline: 2px solid var(--site-focus);

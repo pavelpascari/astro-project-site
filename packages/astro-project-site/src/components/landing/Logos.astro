@@ -84,24 +84,23 @@ const { id, title, intro, tone, variant = 'row', items, link } = Astro.props;
     object-fit: contain;
     filter: brightness(0) invert(1);
     opacity: 0.6;
-    transition: opacity 0.15s ease;
+    transition: opacity var(--site-duration-hover) ease;
   }
   :global(:root[data-theme='light']) img {
     filter: brightness(0);
     opacity: 0.55;
   }
-  a.logo:hover img,
   a.logo:focus-visible img {
     opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    a.logo:hover img {
+      opacity: 1;
+    }
   }
   a.logo:focus-visible {
     outline: 2px solid var(--site-focus);
     outline-offset: 4px;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    img {
-      transition: none;
-    }
   }
 
   .logos--row {
@@ -130,9 +129,12 @@ const { id, title, intro, tone, variant = 'row', items, link } = Astro.props;
     border: 1px solid var(--site-border);
     border-radius: var(--site-radius);
     background: var(--site-bg);
+    transition: border-color var(--site-duration-hover) ease;
   }
-  .logos--grid a.logo:hover {
-    border-color: color-mix(in oklab, var(--site-accent) 55%, var(--site-border));
+  @media (hover: hover) and (pointer: fine) {
+    .logos--grid a.logo:hover {
+      border-color: color-mix(in oklab, var(--site-accent) 55%, var(--site-border));
+    }
   }
 
   .more {
