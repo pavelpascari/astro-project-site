@@ -17,14 +17,14 @@
     "cf:dev": "astro build && wrangler dev --port 8787"
   },
   "dependencies": {
-    "@astrojs/starlight": "^0.43.1",
-    "astro": "^7.4.13",
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "^7.4.14",
     "astro-project-site": "^0.1.0-beta.10",
-    "mermaid": "^12.3.0"
+    "mermaid": "^12.4.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "typescript": "^6.0.3",
-    "wrangler": "^4.166.0"
+    "wrangler": "^4.171.1"
   }
 }
